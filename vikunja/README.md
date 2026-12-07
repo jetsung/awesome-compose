@@ -200,6 +200,56 @@ services:
 
 > 使用 MySQL 时若报 `Migration failed: commands out of sync`，需停止容器后删除 `./data/db` 目录再重新启动。
 
+## OpenID Connect 登录
+
+Vikunja 支持通过 OpenID Connect 使用外部身份源（Authentik、Keycloak 等）登录，采用标准授权码流程（Authorization Code Flow）。
+
+### 1. 在身份源（IdP）创建客户端
+
+1. 创建一个机密（confidential）客户端，获得 Client ID 与 Client Secret；
+2. 将重定向 URL 加入白名单：`<VIKUNJA_SERVICE_PUBLICURL>/auth/openid/<provider-id>`（如 `https://vikunja.example.com/auth/openid/authentik`）；
+3. 确保身份源支持 Vikunja 的默认 scope：`openid profile email`。
+
+### 2. 配置 `.env`
+
+以 Authentik 为例（`AUTHURL` 填 Issuer URL，即 `https://auth.example.com/application/o/vikunja/`）：
+
+```bash
+# OpenID Connect
+VIKUNJA_AUTH_OPENID_ENABLED=true
+# PROVIDER_ID 自定义（大写），对应 YAML 中 auth.openid.providers.<provider-id> 的键名
+VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_NAME="Login using Authentik"
+# authurl 填身份源的 Issuer URL，Vikunja 通过 OIDC Discovery 自动获取各端点地址
+VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_AUTHURL=https://auth.example.com/application/o/vikunja/
+VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_CLIENTID=<CLIENT_ID>
+VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_CLIENTSECRET=<CLIENT_SECRET>
+# 含空格的值需用引号包裹
+VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_SCOPE="openid profile email"
+```
+
+> - 多个身份源：换一个 `PROVIDER_ID`，重复上面的 `PROVIDERS_<PROVIDER_ID>_*` 变量块即可；
+> - 端点地址以 Discovery 文档（`<authurl>/.well-known/openid-configuration`）返回为准，手动配置的端点 URL 会被忽略，身份源在非标准端口或反代后需确保 Discovery 文档返回正确地址；
+> - `FORCEUSERINFO=true` 可强制从 UserInfo 端点获取用户信息，不依赖 ID Token claims（默认 `false`），适用于两者数据不一致的身份源（如 Casdoor）；
+> - 登录页可通过 `?redirectToProvider=<provider-id>` 直接跳转指定身份源，仅一个身份源时可省略参数值。
+
+### 3. 重启生效
+
+```bash
+docker compose up -d
+```
+
+### 补充配置
+
+禁用本地密码登录，强制所有用户通过 OIDC 登录：
+
+```bash
+VIKUNJA_AUTH_LOCAL_ENABLED=false
+```
+
+自动分配团队：在 ID Token 中包含 `vikunja_groups` claim（0.24.0+），或在 scope 中加入 `groups` 使用标准 groups claim（2.8.0+），由身份源下发团队信息，详见[官方 OpenID 文档](https://vikunja.io/docs/openid/)。
+
+已有本地账户的用户（2.8.0+）可在 设置 > Linked accounts 中自行关联 OIDC 账户，关联后即可通过 OIDC 登录原有账户；`emailfallback` / `usernamefallback` 已弃用，不建议开启。
+
 ## 数据备份
 
 > Vikunja 中删除项目是**永久且不可恢复的**，没有回收站，请确保有可靠的备份策略。
@@ -278,3 +328,4 @@ VIKUNJA_SERVICE_TRUSTEDPROXIES=127.0.0.1/32
 - [官方 Docker 部署教程](https://vikunja.io/docs/docker-start-to-finish)
 - [配置选项](https://vikunja.io/docs/config-options)
 - [反向代理示例](https://vikunja.io/docs/reverse-proxy)
+- [OpenID Connect 文档](https://vikunja.io/docs/openid)
