@@ -55,6 +55,15 @@ curl -X PATCH 'http://meilisearch:7700/indexes/opengist/settings' \
   }'
 ```
 
+### Passkey（通行密钥）
+- 使用「使用通行密钥登录」时报错 `Error: 'rp.id' cannot be used with the current origin`，是因为未设置公开访问地址。Passkey 的 RP ID 和 Origin 由外部 URL 推导，未设置时默认为 `localhost`，与实际访问的域名不一致就会报此错。
+- 环境变量
+```bash
+# 设置为用户实际访问 Opengist 的公开 URL（必须与浏览器地址栏中的域名一致，WebAuthn 不支持通过 IP 访问）
+OG_EXTERNAL_URL=https://gist.example.com
+```
+- 修改后重启容器生效：`docker compose up -d`
+
 ### OIDC
 - [回调地址](https://opengist.io/docs/configuration/oauth-providers.html)
 ```bash
