@@ -190,50 +190,78 @@ MCP 客户端（Claude Desktop、Claude Code、Cursor、VS Code 等）将 MCP �
 
 ### 添加带认证头的远程 MCP 服务器
 
-对于需要 `Authorization` 等请求头的远程 MCP 服务器（如 Claude/Cursor 客户端配置中的 `mcpServers` + `headers` 写法），agentgateway 的 MCP 目标本身不支持 `headers` 字段，需改用路由级配置（`binds`/`listeners`/`routes`），通过 `requestHeaderModifier` 策略向后端注入认证头，并为每个服务器分配独立的路由路径。配置支持 `${VAR}` 环境变量替换（也支持 `${VAR:-fallback}` 默认值语法）：
+对于需要 `Authorization` 等请求头的远程 MCP 服务器（如 Claude/Cursor 客户端配置中的 `mcpServers` + `headers` 写法），agentgateway 的 MCP 目标本身不支持 `headers` 字段，需改用路由级配置（`gateways` + `routes`），通过 `requestHeaderModifier` 策略向后端注入认证头，并为每个服务器分配独立的路由路径。配置支持 `${VAR}` 环境变量替换（也支持 `${VAR:-fallback}` 默认值语法）：
 
 ```yaml
 # yaml-language-server: $schema=https://agentgateway.dev/schema/config
-binds:
-- port: 3000
-  listeners:
-  - routes:
-    - matches:
-      - path:
-          prefix: /simular
-      backends:
-      - mcp:
-          targets:
-          - name: simular
-            mcp:
-              host: https://mcp.box.simular.ai
-              path: /mcp
-      policies:
-        requestHeaderModifier:
-          set:
-            Authorization: "Bearer ${SIMULAR_TOKEN}"
-    - matches:
-      - path:
-          prefix: /flarum
-      backends:
-      - mcp:
-          targets:
-          - name: flarum
-            mcp:
-              host: https://mcp.your-domain.com
-              path: /mcp
-      policies:
-        requestHeaderModifier:
-          set:
-            Authorization: "Bearer ${FLARUM_TOKEN}"
+gateways:
+  default:
+    port: 4000
+  mcp:                # 为 MCP 流量单独定义一个网关入口
+    port: 3000
+    # 可选：入站认证，要求客户端携带 Authorization: Bearer ${MCP_API_KEY}
+    # mode: strict 时缺失或错误即返回 401
+    apiKey:
+      mode: strict
+      keys:
+      - key: ${MCP_API_KEY}
+routes:
+# 每个服务器一条路由，通过 matches.path.pathPrefix 暴露独立路径
+- name: simular-mcp
+  gateways:
+  - mcp
+  matches:
+  - path:
+      pathPrefix: /simular
+  backends:
+  - mcp:
+      targets:
+      - name: simular
+        mcp:
+          host: https://mcp.box.simular.ai/mcp/   # host 必须写完整 URL（含路径）
+  policies:
+    requestHeaderModifier:
+      set:
+        Authorization: "Bearer ${SIMULAR_TOKEN}"
+- name: flarum-mcp
+  gateways:
+  - mcp
+  matches:
+  - path:
+      pathPrefix: /flarum
+  backends:
+  - mcp:
+      targets:
+      - name: flarum
+        mcp:
+          host: https://forum.idev.top/mcp/
+  policies:
+    requestHeaderModifier:
+      set:
+        Authorization: "Bearer ${FLARUM_TOKEN}"
 ```
 
 要点：
 
-- **每个服务器一条路由**：路由级配置与顶层简化 `mcp:` 块二选一，不能混用；每条路由通过 `matches.path.prefix` 暴露独立路径（`/simular`、`/flarum`）。
+- **不要用顶层简化 `mcp:` 块**：其 `targets` 不支持注入认证头；路由级配置与顶层简化 `mcp:` 块二选一，不能混用。
+- **不要用已弃用的 `binds`**：schema 中 `binds` 已标记为 Deprecated，且与 `gateways:` 块共存时会被静默忽略，推荐使用官方推荐的 `gateways` + `routes` 组合。
+- **`mcp.host` 必须是完整 URL**（如 `https://forum.idev.top/mcp/`）。若把路径拆成 `host` + `path` 两个字段，会报 `if port or path is set, both must be set; otherwise, use only host` 启动错误。
+- **路由必须挂到网关**：`routes[].gateways` 指定网关名；若不指定则默认挂到名为 `default` 的网关（示例中为 4000 端口）。为 MCP 流量单独开 3000 端口时，需在 `gateways` 下新增网关（如 `mcp`）并把路由挂到它，否则该端口不会有监听。
 - **认证头注入**：`policies.requestHeaderModifier.set` 会替换同名请求头，将令牌发往对应后端；令牌通过环境变量注入，避免明文写入配置。
-- **客户端连接**：MCP 客户端分别连接 `http://localhost:3000/simular` 与 `http://localhost:3000/flarum`，令牌由网关统一持有，客户端无需再配置 `headers`。
-- **环境变量来源**：Docker Compose 部署时可在 `.env` 中添加 `SIMULAR_TOKEN=`、`FLARUM_TOKEN=`，经由 `env_file` 传入容器。
+- **环境变量缺失会启动失败**：`${VAR}` 引用的环境变量不存在时，agentgateway 直接报 `error looking key 'VAR' up: environment variable not found` 并反复重启。Docker Compose 部署时需在 `.env` 中添加 `MCP_API_KEY=`、`SIMULAR_TOKEN=`、`FLARUM_TOKEN=`，经由 `env_file` 传入容器。
+- **UI 配置了 OIDC 时必须提供密钥**：`ui.policies.oidc` 存在时要求环境变量 `OIDC_COOKIE_SECRET`（`openssl rand -hex 32` 生成），否则启动报 `OIDC_COOKIE_SECRET is required when oidc is configured`。
+- **入站认证（保护 MCP 端点）**：默认情况下知道地址即可调用 MCP 路由。在网关上加 `apiKey` 策略（`mode: strict`）后，客户端必须在 `headers` 中携带 `Authorization: Bearer <MCP_API_KEY>`，缺失或错误返回 `401`。入站密钥与转发上游的认证头互不干扰：`requestHeaderModifier.set` 会先用上游令牌覆盖 `Authorization` 头再转发。如需多个客户端独立密钥，在 `keys` 列表下追加多行 `key` 即可。
+- **客户端连接**：MCP 客户端分别连接 `http://<host>:3000/simular` 与 `http://<host>:3000/flarum`，并在 `headers` 中携带入站密钥 `Authorization: Bearer ${MCP_API_KEY}`；上游令牌由网关统一持有，客户端无需再配置上游的 `headers`。
+
+验证方法：重启服务后，向路由发送一次 MCP initialize 请求，返回 `HTTP 200` 及上游 `serverInfo` 即配置成功；若返回 `401 invalid_token` 说明路由与认证头注入已生效但令牌本身无效，需检查上游令牌；`404 route not found` 则说明路由未被加载（多为配置文件未被容器读取或 `binds` 被忽略）：
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' -X POST http://localhost:3000/flarum \
+  -H "Authorization: Bearer ${MCP_API_KEY}" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}'
+```
 
 ---
 
@@ -252,6 +280,8 @@ MCP_PORT=3000
 LLM_PORT=4000
 
 # 可选：OIDC Cookie 密钥生成 (如：openssl rand -hex 32)
+# 注意：ui.policies.oidc 配置了 OIDC 单点登录时此项必填，否则服务启动报
+#       "OIDC_COOKIE_SECRET is required when oidc is configured"
 # OIDC_COOKIE_SECRET=
 ```
 
