@@ -114,6 +114,129 @@ frontendPolicies:
 
 ---
 
+## MCP 配置
+
+> 官方文档：[MCP Servers](https://agentgateway.dev/docs/standalone/latest/integrations/mcp/servers/)（[Stdio](https://agentgateway.dev/docs/standalone/latest/integrations/mcp/servers/stdio/) / [Streamable HTTP](https://agentgateway.dev/docs/standalone/latest/integrations/mcp/servers/http/) / [Virtual MCP](https://agentgateway.dev/docs/standalone/latest/integrations/mcp/servers/virtual/)）
+
+Agentgateway 通过顶层 `mcp` 配置块将多个 MCP 服务器聚合到一个监听端口（默认示例为 `3000`，与本目录 `.env` 中的 `MCP_PORT` 对应），客户端只需连接网关即可访问所有后端工具。
+
+### 配置结构 `mcp`
+
+```yaml
+# yaml-language-server: $schema=https://agentgateway.dev/schema/config
+config:
+  # 可选：会话密钥，用于加密 MCP 会话 ID（openssl rand -hex 32 生成，等价于环境变量 SESSION_KEY）
+  # session:
+  #   key: <YOUR_SESSION_KEY>
+mcp:
+  port: 3000
+  # 可选：无状态模式，不返回 Mcp-Session-Id（默认为有状态 stateful）
+  # statefulMode: stateless
+  # 可选：DNS 重绑定防护（仅本机浏览器访问场景开启，远程客户端会被 403 拒绝）
+  # dnsRebindingProtection: true
+  policies:
+    cors:
+      allowOrigins:
+      - "*"
+      allowHeaders:
+      - "*"
+      exposeHeaders:
+      - "Mcp-Session-Id"
+    timeout:
+      # stdio 目标单次请求超时，默认 10s，超时返回 504
+      backendRequestTimeout: 30s
+  targets:
+  # ① 本地 stdio 服务器：以子进程方式运行
+  - name: everything
+    stdio:
+      cmd: npx
+      args: ["@modelcontextprotocol/server-everything"]
+  # ② 远程 Streamable HTTP 服务器
+  - name: mcp
+    mcp:
+      host: http://localhost:3005/mcp/
+```
+
+#### 配置参数详解
+
+1. **`mcp.port`**: MCP 监听端口（如 `3000`），客户端统一连接该端口访问所有后端 MCP 服务器。
+2. **`targets`**: 后端 MCP 服务器列表，每个目标需唯一 `name`：
+   - `stdio`: 本地命令行 MCP 服务器，`cmd` 为启动命令，`args` 为参数列表，另支持 `env`（环境变量映射）与 `clear_env`（是否清除父进程环境变量，默认 `false`）；
+   - `mcp`: 远程 MCP 服务器，`host` 为其 Streamable HTTP 端点地址。
+3. **`policies.cors`**: 跨域策略。务必暴露 `Mcp-Session-Id` 响应头，否则客户端会话无法保持；供 UI Tool Playground 调用时还需放开 `mcp-protocol-version`、`mcp-session-id` 等请求头。
+4. **`policies.timeout.backendRequestTimeout`**: 后端请求超时（stdio 默认 10s），超时后客户端收到 `504`。
+5. **`statefulMode`**: 默认有状态模式，会话 ID 经 AES-256-GCM 加密并固定到后端；设置 `stateless` 后每个请求独立处理，不返回 `Mcp-Session-Id`。
+6. **`config.session.key` / `SESSION_KEY`**: 会话加密密钥（`openssl rand -hex 32` 生成，两者任选其一）。未配置时若配置文件或数据库可写，agentgateway 会自动生成并保存密钥；配置文件只读时会话 ID 仅 base64 编码（不加密），建议自行配置，或设为 `disabled` 明示关闭。
+
+### 运行与验证
+
+1. 启动一个示例后端（可选，验证远程目标用）：
+
+   ```bash
+   PORT=3005 npx -y @modelcontextprotocol/server-everything streamableHttp
+   ```
+
+2. 启动网关：
+
+   ```bash
+   agentgateway -f config.yaml
+   ```
+
+3. 打开管理 UI [http://localhost:15000/ui/](http://localhost:15000/ui/)，在 **MCP > Tool Playground** 中点击 **Initialize** 建立 MCP 会话（若提示浏览器访问受限，点击 **Apply CORS**），选择工具（如 `echo`）并调用，结果卡返回 `HTTP 200` 即配置成功。
+
+### 客户端接入
+
+MCP 客户端（Claude Desktop、Claude Code、Cursor、VS Code 等）将 MCP 服务器地址指向网关端点 `http://<host>:3000/mcp`（Streamable HTTP 传输）即可，详见官方文档 [MCP Clients](https://agentgateway.dev/docs/standalone/latest/integrations/mcp/clients/)。
+
+### 添加带认证头的远程 MCP 服务器
+
+对于需要 `Authorization` 等请求头的远程 MCP 服务器（如 Claude/Cursor 客户端配置中的 `mcpServers` + `headers` 写法），agentgateway 的 MCP 目标本身不支持 `headers` 字段，需改用路由级配置（`binds`/`listeners`/`routes`），通过 `requestHeaderModifier` 策略向后端注入认证头，并为每个服务器分配独立的路由路径。配置支持 `${VAR}` 环境变量替换（也支持 `${VAR:-fallback}` 默认值语法）：
+
+```yaml
+# yaml-language-server: $schema=https://agentgateway.dev/schema/config
+binds:
+- port: 3000
+  listeners:
+  - routes:
+    - matches:
+      - path:
+          prefix: /simular
+      backends:
+      - mcp:
+          targets:
+          - name: simular
+            mcp:
+              host: https://mcp.box.simular.ai
+              path: /mcp
+      policies:
+        requestHeaderModifier:
+          set:
+            Authorization: "Bearer ${SIMULAR_TOKEN}"
+    - matches:
+      - path:
+          prefix: /flarum
+      backends:
+      - mcp:
+          targets:
+          - name: flarum
+            mcp:
+              host: https://mcp.your-domain.com
+              path: /mcp
+      policies:
+        requestHeaderModifier:
+          set:
+            Authorization: "Bearer ${FLARUM_TOKEN}"
+```
+
+要点：
+
+- **每个服务器一条路由**：路由级配置与顶层简化 `mcp:` 块二选一，不能混用；每条路由通过 `matches.path.prefix` 暴露独立路径（`/simular`、`/flarum`）。
+- **认证头注入**：`policies.requestHeaderModifier.set` 会替换同名请求头，将令牌发往对应后端；令牌通过环境变量注入，避免明文写入配置。
+- **客户端连接**：MCP 客户端分别连接 `http://localhost:3000/simular` 与 `http://localhost:3000/flarum`，令牌由网关统一持有，客户端无需再配置 `headers`。
+- **环境变量来源**：Docker Compose 部署时可在 `.env` 中添加 `SIMULAR_TOKEN=`、`FLARUM_TOKEN=`，经由 `env_file` 传入容器。
+
+---
+
 ## 部署教程
 
 ### 环境变量 `.env`
