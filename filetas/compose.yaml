@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/idevsig/filetas
 services:
   filetas:
+    restart: unless-stopped
     container_name: filetas
     env_file:
       - path: ./.env
@@ -9,4 +10,3 @@ services:
     image: idevsig/filetas:latest
     ports:
       - 8000:8000
-    restart: unless-stopped

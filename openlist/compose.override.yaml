@@ -4,7 +4,7 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-5244}:5244
+      - 5244:5244
     volumes: !override
       - ./data/data:/opt/openlist/data
   ocr:

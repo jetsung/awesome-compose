@@ -2,6 +2,7 @@
 # https://ghcr.io/thilojaeggi/wingetty
 services:
   wingetty:
+    restart: unless-stopped
     container_name: wingetty
     env_file:
       - path: ./.env
@@ -9,7 +10,6 @@ services:
     image: ghcr.io/thilojaeggi/wingetty:latest
     ports:
       - 8080:8080
-    restart: unless-stopped
     volumes:
       - ./data/instance:/app/instance
       - ./data/packages:/app/app/packages

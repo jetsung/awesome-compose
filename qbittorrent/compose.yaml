@@ -3,6 +3,7 @@
 # https://github.com/gshang2017/docker/tree/master/qBittorrent
 services:
   qbittorrent:
+    restart: unless-stopped
     container_name: qbittorrent
     env_file:
       - path: ./.env
@@ -12,7 +13,6 @@ services:
       - 8989:8989
       - 6881:6881
       - 6881:6881/udp
-    restart: unless-stopped
     volumes:
       - ./data/config:/config
       - ./data/downloads:/Downloads

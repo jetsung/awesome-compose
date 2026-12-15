@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/corentinth/it-tools
 services:
   it-tools:
+    restart: unless-stopped
     container_name: it-tools
     env_file:
       - path: ./.env
@@ -9,4 +10,3 @@ services:
     image: corentinth/it-tools:latest
     ports:
       - 80:80
-    restart: unless-stopped

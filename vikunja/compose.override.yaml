@@ -6,7 +6,7 @@ services:
         required: false
 #     ports: !reset []
 #     ports: !override
-#       - ${SERV_PORT:-3456}:3456
+#       - 3456:3456
     user: 0:0
     volumes: !override
       - ./data/data:/app/vikunja/files

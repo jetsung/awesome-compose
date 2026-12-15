@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/sissbruecker/linkding
 services:
   linkding:
+    restart: unless-stopped
     container_name: linkding
     env_file:
       - path: ./.env
@@ -9,6 +10,5 @@ services:
     image: sissbruecker/linkding:latest
     ports:
       - 9090:9090
-    restart: unless-stopped
     volumes:
       - ./data/data:/etc/linkding/data

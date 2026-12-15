@@ -4,9 +4,10 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-80}:80
+      - 80:80
     volumes: !override
       - ./data/www:/var/www/html:rw
+      - ./data/conf.d:/etc/nginx/conf.d:rw
   php-fpm:
     env_file:
       - path: ./.prod.env

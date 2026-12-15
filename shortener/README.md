@@ -30,10 +30,10 @@
 | 文件 | 用途 |
 | --- | --- |
 | `compose.yaml` | 编排：`shortener`（统一镜像）+ `valkey`（缓存）+ `nginx`（外层反代） |
-| `compose.override.yaml` | 本地覆盖：数据卷与对外端口（`SERV_PORT`，默认 80） |
+| `compose.override.yaml` | 本地覆盖：数据卷与对外端口（固定 `80:80`） |
 | `data/config.toml` | 服务端配置（环境变量优先于本文件） |
 | `data/nginx.conf` | 外层 nginx 配置（含专用短域名可选配置） |
-| `.env` | 环境变量（`TZ`、`SERV_PORT`） |
+| `.env` | 环境变量（`TZ`） |
 | `backup.sh` | 备份 `./data` 数据目录 |
 
 ## 使用
@@ -68,7 +68,7 @@
    docker compose up -d
    ```
 
-   启动后访问 `http://localhost:${SERV_PORT:-80}`，健康探针：`curl http://localhost:8080/go/`
+   启动后访问 `http://localhost`，健康探针：`curl http://localhost:8080/go/`
    返回 `{"message":"pong"}`。
 
 5. **外层 Nginx 反向代理**

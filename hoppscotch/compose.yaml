@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/hoppscotch/hoppscotch
 services:
   postgres:
+    restart: unless-stopped
     env_file:
       - path: ./.env
         required: false
@@ -9,10 +10,10 @@ services:
     profiles:
       - init
       - hoppscotch
-    restart: unless-stopped
     volumes:
       - ./data/data:/var/lib/postgresql
   hoppscotch:
+    restart: unless-stopped
     env_file:
       - path: ./.env
         required: false
@@ -24,8 +25,8 @@ services:
       - 3200:3200
     profiles:
       - hoppscotch
-    restart: unless-stopped
   admin:
+    restart: unless-stopped
     env_file:
       - path: ./.env
         required: false
@@ -36,8 +37,8 @@ services:
       - 80:80
     profiles:
       - one
-    restart: unless-stopped
   frontend:
+    restart: unless-stopped
     env_file:
       - path: ./.env
         required: false
@@ -48,8 +49,8 @@ services:
       - 80:80
     profiles:
       - one
-    restart: unless-stopped
   backend:
+    restart: unless-stopped
     depends_on:
       - postgres
     env_file:
@@ -62,4 +63,3 @@ services:
       - 80:80
     profiles:
       - one
-    restart: unless-stopped

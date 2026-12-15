@@ -2,6 +2,7 @@
 # ghcr.io/jetsung/linklist
 services:
   linklist:
+    restart: unless-stopped
     container_name: linklist
     env_file:
       - path: ./.env
@@ -9,6 +10,5 @@ services:
     image: ghcr.io/jetsung/linklist:latest
 #     ports:
 #       - 9090:9090
-    restart: unless-stopped
     volumes:
       - ./data/data:/app/data

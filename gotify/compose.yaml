@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/gotify/server
 services:
   gotify:
+    restart: unless-stopped
     container_name: gotify
     env_file:
       - path: ./.env
@@ -9,12 +10,12 @@ services:
     image: gotify/server:latest
     ports:
       - 80:80
-    restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     volumes:
       - ./data/gotify:/app/data
   igotify:
+    restart: unless-stopped
     container_name: igotify
     env_file:
       - path: ./.env
@@ -23,7 +24,6 @@ services:
     profiles:
       - igotify
     pull_policy: always
-    restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     volumes:

@@ -2,6 +2,7 @@
 # https://hub.docker.com/_/postgres
 services:
   postgres:
+    restart: unless-stopped
     container_name: postgres
     env_file:
       - path: ./.env
@@ -14,6 +15,5 @@ services:
     image: postgres:latest
     ports:
       - 5432:5432
-    restart: unless-stopped
     volumes:
       - ./data/data:/var/lib/postgresql

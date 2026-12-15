@@ -4,22 +4,24 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${HTTP_PORT:-8080}:8080
-      - ${HTTPS_PORT:-443}:443
-      - ${SMTP_PORT:-25}:25
-      - ${SMTPSSL_PORT:-465}:465
-      - ${SMTPTLS_PORT:-587}:587
-      - ${IMAP_PORT:-143}:143
-      - ${IMAPS_PORT:-993}:993
-      - ${SIEVE_PORT:-4190}:4190
-      - ${POP3_PORT:-110}:110
-      - ${POP3S_PORT:-995}:995
+      - 8080:8080
+      - 10443:443
+      - 25:25
+      - 465:465
+      - 587:587
+      - 143:143
+      - 993:993
+      - 4190:4190
+      - 110:110
+      - 995:995
   stalwart-3:
     env_file:
       - path: ./.prod.env
         required: false
     extends:
       service: stalwart
+    volumes: !override
+      - ./data/config.toml:/opt/stalwart/etc/config.toml
   stalwart-2:
     env_file:
       - path: ./.prod.env

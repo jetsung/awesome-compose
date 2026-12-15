@@ -2,12 +2,12 @@
 # https://hub.docker.com/r/jetsung/rclone-backup
 services:
   rclone-backup:
+    restart: unless-stopped
     container_name: rclone-backup
     env_file:
       - path: ./.env
         required: false
     image: jetsung/rclone-backup:latest
-    restart: unless-stopped
     volumes:
       - ./data/config.json:/app/config/config.json:ro
       - ./data/rclone:/config/rclone

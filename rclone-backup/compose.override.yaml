@@ -4,6 +4,7 @@ services:
       - path: ./.prod.env
         required: false
     volumes: !override
+      - ./data/config.json:/app/config/config.json:ro
       - ./data/rclone:/config/rclone
       - ./data/logs:/var/log/backup
       - ./data/acme:/data/backup/acme:ro

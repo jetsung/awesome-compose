@@ -2,6 +2,7 @@
 # https://github.com/minio/minio/tree/master/docs/orchestration/docker-compose
 services:
   minio:
+    restart: unless-stopped
     command: server --console-address ":9001" /data
     container_name: minio
     env_file:
@@ -15,6 +16,5 @@ services:
     image: quay.io/minio/minio:${MINIO_IMAGE_VERSION:-RELEASE.2025-02-18T16-25-55Z}
     ports:
       - 9000-9001:9000-9001
-    restart: unless-stopped
     volumes:
       - ./data/data:/data

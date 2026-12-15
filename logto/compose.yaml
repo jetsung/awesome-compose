@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/svhd/logto
 services:
   logto:
+    restart: unless-stopped
     container_name: logto
     depends_on:
       postgres:
@@ -17,9 +18,9 @@ services:
     ports:
       - 3001:3001
       - 3002:3002
-    restart: unless-stopped
 
   postgres:
+    restart: unless-stopped
     env_file:
       - path: ./.env
         required: false
@@ -29,6 +30,5 @@ services:
       timeout: 5s
       retries: 5
     image: postgres:18-alpine
-    restart: unless-stopped
     volumes:
       - ./data/postgres:/var/lib/postgresql

@@ -2,9 +2,9 @@
 # https://ghcr.io/jetsung/unidns
 services:
   unidns:
+    restart: unless-stopped
     image: ghcr.io/jetsung/unidns:latest
     container_name: unidns
-    restart: unless-stopped
     env_file:
       - path: ./.env
         required: false

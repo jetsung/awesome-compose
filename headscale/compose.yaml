@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/headscale/headscale
 services:
   headscale:
+    restart: unless-stopped
     command:
       - serve
     container_name: headscale
@@ -18,13 +19,13 @@ services:
       - "8080:8080"
       - "9090:9090"
     read_only: true
-    restart: unless-stopped
     tmpfs:
       - /var/run/headscale
     volumes:
       - ./data/config/headscale:/etc/headscale
       - ./data/headscale:/var/lib/headscale
   headplane:
+    restart: unless-stopped
     container_name: headplane
     env_file:
       - path: ./.env
@@ -32,7 +33,6 @@ services:
     image: ghcr.io/tale/headplane:latest
     ports:
       - "3000:3000"
-    restart: unless-stopped
     profiles:
       - plane
     volumes:

@@ -3,6 +3,7 @@
 # https://github.com/matomo-org/docker
 services:
   matomo:
+    restart: unless-stopped
     container_name: matomo
     env_file:
       - path: ./.env
@@ -10,14 +11,13 @@ services:
     image: matomo:latest
     ports:
       - 80:80
-    restart: unless-stopped
     volumes:
       - ./data/html:/var/www/html
   db:
+    restart: unless-stopped
     env_file:
       - path: ./.env
         required: false
     image: mariadb:latest
-    restart: unless-stopped
     volumes:
       - ./data/db:/var/lib/mysql

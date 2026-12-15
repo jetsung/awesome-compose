@@ -4,6 +4,6 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-8360}:8360
+      - 8360:8360
     volumes: !override
       - ./data/data:/app/db

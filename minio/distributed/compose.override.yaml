@@ -6,6 +6,8 @@ services:
     ports: !override
       - 9000:9000
       - 9001:9001
+    volumes: !override
+      - ./data/nginx.conf:/etc/nginx/nginx.conf:ro
   minio1:
     env_file:
       - path: ./.prod.env

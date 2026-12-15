@@ -2,6 +2,7 @@
 # https://hub.docker.com/u/swaggerapi
 services:
   swagger-ui:
+    restart: unless-stopped
     container_name: swagger-ui
     env_file:
       - path: ./.env
@@ -9,8 +10,8 @@ services:
     image: swaggerapi/swagger-ui:latest
     ports:
       - 8080:8080
-    restart: unless-stopped
   swagger-editor:
+    restart: unless-stopped
     container_name: swagger-editor
     env_file:
       - path: ./.env
@@ -18,4 +19,3 @@ services:
     image: swaggerapi/swagger-editor:latest
     ports:
       - 80:80
-    restart: unless-stopped

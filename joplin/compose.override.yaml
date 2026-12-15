@@ -4,7 +4,7 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-22300}:22300
+      - 22300:22300
   postgres:
     env_file:
       - path: ./.prod.env

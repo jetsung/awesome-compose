@@ -2,6 +2,7 @@
 # https://hub.docker.com/_/mysql
 services:
   mysql:
+    restart: unless-stopped
     container_name: mysql
     env_file:
       - path: ./.env
@@ -9,6 +10,5 @@ services:
     image: mysql:latest
     ports:
       - 3306:3306
-    restart: unless-stopped
     volumes:
       - ./data/data:/var/lib/mysql

@@ -41,7 +41,7 @@ server {
 
     # Proxy to WordPress
     location / {
-        proxy_pass http://127.0.0.1:39007;  # Update to match SERV_PORT
+        proxy_pass http://127.0.0.1:39007;  # 与宿主机端口映射保持一致
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

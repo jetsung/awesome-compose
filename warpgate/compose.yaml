@@ -2,6 +2,7 @@
 # https://ghcr.io/warp-tech/warpgate
 services:
   warpgate:
+    restart: unless-stopped
     container_name: warpgate
     env_file:
       - path: ./.env
@@ -10,6 +11,5 @@ services:
     ports:
       - 2222:2222
       - 8888:8888
-    restart: unless-stopped
     volumes:
       - ./data/data:/data

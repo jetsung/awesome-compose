@@ -2,6 +2,7 @@
 # https:///ghcr.io/berriai/litellm:main-stable
 services:
   litellm:
+    restart: unless-stopped
     container_name: litellm
     env_file:
       - path: ./.env
@@ -17,7 +18,6 @@ services:
     image: ghcr.io/berriai/litellm:main-stable
     ports:
       - 4000:4000
-    restart: unless-stopped
     #########################################
     ## Uncomment these lines to start proxy with a config.yaml file ##
     command:
@@ -25,6 +25,7 @@ services:
     volumes:
       - ./data/config.yaml:/app/config.yaml
   db:
+    restart: unless-stopped
     container_name: litellm_db
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -d litellm -U llmproxy"]
@@ -34,10 +35,10 @@ services:
     image: postgres:18
     ports:
       - "5432:5432"
-    restart: unless-stopped
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
   prometheus:
+    restart: unless-stopped
     command:
       - "--config.file=/etc/prometheus/prometheus.yaml"
       - "--storage.tsdb.path=/prometheus"
@@ -45,7 +46,6 @@ services:
     image: prom/prometheus
     ports:
       - "9090:9090"
-    restart: unless-stopped
     user: "0:0"
     volumes:
       - ./data/prometheus:/prometheus

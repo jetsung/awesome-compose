@@ -4,4 +4,4 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-8000}:8000
+      - 8000:8000

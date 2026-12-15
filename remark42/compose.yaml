@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/umputun/remark42
 services:
   remark:
+    restart: unless-stopped
     container_name: remark42
     env_file:
       - path: ./.env
@@ -14,6 +15,5 @@ services:
         max-file: '5'
     ports:
       - 8080:8080
-    restart: unless-stopped
     volumes:
       - ./data/data:/srv/var

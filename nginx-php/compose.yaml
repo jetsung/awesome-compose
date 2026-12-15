@@ -2,6 +2,7 @@
 # https://hub.docker.com/_/php
 services:
   nginx:
+    restart: unless-stopped
     container_name: nginx
     env_file:
       - path: ./.env
@@ -9,13 +10,12 @@ services:
     image: nginx:alpine
     ports:
       - 80:80
-    restart: unless-stopped
     volumes:
       - ./data/www:/var/www/html:rw
       - ./data/conf.d:/etc/nginx/conf.d:rw
   php-fpm:
+    restart: unless-stopped
     container_name: php-fpm
     image: php:fpm-alpine
-    restart: unless-stopped
     volumes:
       - ./data/www:/var/www/html:rw

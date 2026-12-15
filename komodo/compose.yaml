@@ -10,6 +10,7 @@
 # https://github.com/FerretDB/FerretDB/pkgs/container/ferretdb
 services:
   postgres:
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${KOMODO_DB_USERNAME}
       POSTGRES_PASSWORD: ${KOMODO_DB_PASSWORD}
@@ -17,10 +18,10 @@ services:
     image: ghcr.io/ferretdb/postgres-documentdb
     labels:
       komodo.skip: # Prevent Komodo from stopping with StopAllContainers
-    restart: unless-stopped
     volumes:
       - ./data/postgres-data:/var/lib/postgresql/data
   ferretdb:
+    restart: unless-stopped
     depends_on:
       - postgres
     environment:
@@ -28,10 +29,10 @@ services:
     image: ghcr.io/ferretdb/ferretdb
     labels:
       komodo.skip: # Prevent Komodo from stopping with StopAllContainers
-    restart: unless-stopped
     volumes:
       - ./data/ferretdb-state:/state
   core:
+    restart: unless-stopped
     depends_on:
       - ferretdb
     env_file: ./.env
@@ -44,16 +45,15 @@ services:
       komodo.skip: # Prevent Komodo from stopping with StopAllContainers
     ports:
       - 9120:9120
-    restart: unless-stopped
     volumes:
-      - ${COMPOSE_KOMODO_BACKUPS_PATH}:/backups
+      - ./data/backups:/backups
   periphery:
+    restart: unless-stopped
     env_file: ./.env
     image: ghcr.io/moghtech/komodo-periphery:${COMPOSE_KOMODO_IMAGE_TAG:-latest}
     labels:
       komodo.skip: # Prevent Komodo from stopping with StopAllContainers
-    restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /proc:/proc
-      - ${PERIPHERY_ROOT_DIRECTORY:-/etc/komodo}:${PERIPHERY_ROOT_DIRECTORY:-/etc/komodo}
+      - ./data/periphery:/etc/komodo

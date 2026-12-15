@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/vaultwarden/server
 services:
   vaultwarden:
+    restart: unless-stopped
     container_name: vaultwarden
     env_file:
       - path: ./.env
@@ -9,6 +10,5 @@ services:
     image: vaultwarden/server:latest
     ports:
       - 80:80
-    restart: unless-stopped
     volumes:
       - ./data/data:/data

@@ -4,7 +4,7 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-8000}:8000
+      - 8000:8000
     volumes: !override
       - ./data/data:/var/lib/woodpecker
     user: 0:0

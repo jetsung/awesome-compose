@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/dpage/pgadmin4/
 services:
   pgadmin:
+    restart: unless-stopped
     container_name: pgadmin
     env_file:
       - path: ./.env
@@ -9,4 +10,3 @@ services:
     image: dpage/pgadmin4:latest
     ports:
       - 80:80
-    restart: unless-stopped

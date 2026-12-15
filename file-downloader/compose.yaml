@@ -1,11 +1,11 @@
 ---
 services:
   file-downloader:
+    restart: unless-stopped
     container_name: file-downloader
     env_file:
       - path: ./.env
         required: false
     image: ghcr.io/idevsig/file-downloader:dev
-    restart: unless-stopped
     volumes:
       - ./data/data:/app/downloads

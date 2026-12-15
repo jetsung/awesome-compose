@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/neosmemo/memos
 services:
   memos:
+    restart: unless-stopped
     container_name: memos
     env_file:
       - path: ./.env
@@ -9,6 +10,5 @@ services:
     image: neosmemo/memos:stable
     ports:
       - 5230:5230
-    restart: unless-stopped
     volumes:
       - ./data/data:/var/opt/memos

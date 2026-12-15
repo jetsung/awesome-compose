@@ -5,6 +5,8 @@ services:
         required: false
     ports: !override
       - 9120:9120
+    volumes: !override
+      - ./data/backups:/backups
   postgres:
     env_file:
       - path: ./.prod.env
@@ -21,3 +23,7 @@ services:
     env_file:
       - path: ./.prod.env
         required: false
+    volumes: !override
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /proc:/proc
+      - ./data/periphery:/etc/komodo

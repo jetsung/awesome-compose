@@ -5,5 +5,8 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${HTTP_PORT:-80}:80
-      - ${HTTPS_PORT:-80}:443
+      - 80:80
+      - 443:443
+    volumes: !override
+      - ./data/config:/usr/local/etc/haproxy:ro
+      - ./data/certs:/etc/haproxy/certs:ro

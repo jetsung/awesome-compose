@@ -2,6 +2,7 @@
 # https://github.com/users/thomiceli/packages/container/package/opengist
 services:
   opengist:
+    restart: unless-stopped
     container_name: opengist
     env_file:
       - path: ./.env
@@ -10,6 +11,5 @@ services:
     ports:
       - 6157:6157
       - 2222:2222
-    restart: unless-stopped
     volumes:
       - ./data/data:/opengist

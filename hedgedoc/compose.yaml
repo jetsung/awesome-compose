@@ -18,6 +18,7 @@ services:
     volumes:
       - ./data/hedgedoc_postgres:/var/lib/postgresql
   proxy:
+    restart: unless-stopped
     environment:
       HD_BASE_URL: "${HD_BASE_URL}"
     image: caddy:latest
@@ -25,7 +26,6 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
-    restart: unless-stopped
     volumes:
       - ./data/Caddyfile:/etc/caddy/Caddyfile
       - ./data/caddy_data:/data

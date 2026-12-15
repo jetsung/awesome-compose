@@ -2,6 +2,7 @@
 # http://hub.docker.com/r/getmeili/meilisearch
 services:
   meilisearch:
+    restart: unless-stopped
     container_name: meilisearch
     env_file:
       - path: ./.env
@@ -9,6 +10,5 @@ services:
     image: getmeili/meilisearch:latest
     ports:
       - 7700:7700
-    restart: unless-stopped
     volumes:
       - ./data/data:/meili_data

@@ -5,6 +5,7 @@ services:
       - path: ./.prod.env
         required: false
     volumes: !override
+      - ./.env:/usr/src/app/backend/.env
       - ./data/hedgedoc_uploads:/usr/src/app/backend/uploads
   frontend:
     env_file:
@@ -22,4 +23,5 @@ services:
       - path: ./.prod.env
         required: false
     volumes: !override
+      - ./data/Caddyfile:/etc/caddy/Caddyfile
       - ./data/caddy_data:/data

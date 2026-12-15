@@ -6,3 +6,4 @@ services:
         required: false
     volumes: !override
       - ./data/data:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun

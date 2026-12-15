@@ -4,7 +4,7 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-2222}:2222
+      - 2222:2222
     volumes: !override
       - ./data/data:/config
     dns:

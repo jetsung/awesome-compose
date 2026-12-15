@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/vikunja/vikunja
 services:
   vikunja:
+    restart: unless-stopped
     container_name: vikunja
     env_file:
       - path: ./.env
@@ -9,6 +10,5 @@ services:
     image: vikunja/vikunja:latest
     ports:
       - 3456:3456
-    restart: unless-stopped
     volumes:
       - ./data/data:/app/vikunja/files

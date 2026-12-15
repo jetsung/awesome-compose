@@ -7,6 +7,7 @@ x-db: &db
   MYSQL_RANDOM_ROOT_PASSWORD: 1
 services:
   wordpress:
+    restart: unless-stopped
     container_name: wordpress
     depends_on:
       - db
@@ -16,16 +17,15 @@ services:
     image: wordpress:latest
     ports:
       - 80:80
-    restart: unless-stopped
     volumes:
       - ./data/wordpress:/var/www/html
   db:
+    restart: unless-stopped
     env_file:
       - path: ./.env
         required: false
     environment:
       <<: *db
     image: mysql:9
-    restart: unless-stopped
     volumes:
       - ./data/mysql:/var/lib/mysql

@@ -4,7 +4,11 @@ services:
     env_file:
       - path: ./.prod.env
         required: false
+    volumes: !override
+      - ./data/frpc.toml:/app/frpc.toml
   frps:
     env_file:
       - path: ./.prod.env
         required: false
+    volumes: !override
+      - ./data/frps.toml:/app/frps.toml

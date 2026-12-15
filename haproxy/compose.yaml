@@ -2,6 +2,7 @@
 # https://hub.docker.com/_/haproxy
 services:
   haproxy:
+    restart: unless-stopped
     container_name: haproxy
     env_file:
       - path: ./.env
@@ -10,7 +11,6 @@ services:
     ports:
       - 80:80
       - 443:443
-    restart: unless-stopped
     volumes:
       - ./data/config:/usr/local/etc/haproxy:ro
       - ./data/certs:/etc/haproxy/certs:ro

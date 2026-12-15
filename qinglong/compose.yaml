@@ -3,6 +3,7 @@
 # https://github.com/whyour/qinglong
 services:
   qinglong:
+    restart: unless-stopped
     container_name: qinglong
     env_file:
       - path: ./.env
@@ -10,6 +11,5 @@ services:
     image: whyour/qinglong:latest
     ports:
       - 5700:5700
-    restart: unless-stopped
     volumes:
       - ./data/data:/ql/data

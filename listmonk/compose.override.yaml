@@ -8,7 +8,7 @@ services:
     environment:
       TZ: ${TZ:-Asia/Shanghai}
     ports: !override
-      - ${SERV_PORT:-9000}:9000
+      - 8080:9000
     volumes: !override
       - ./data/uploads:/listmonk/uploads:rw
     networks: !reset null

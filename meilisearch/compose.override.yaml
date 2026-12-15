@@ -4,6 +4,6 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-7700}:7700
+      - 7700:7700
     volumes: !override
       - ./data/data:/meili_data

@@ -2,6 +2,7 @@
 # https://hub.docker.com/_/phpmyadmin
 services:
   phpmyadmin:
+    restart: unless-stopped
     container_name: phpmyadmin
     env_file:
       - path: ./.env
@@ -9,4 +10,3 @@ services:
     image: phpmyadmin:latest
     ports:
       - 80:80
-    restart: unless-stopped

@@ -2,25 +2,25 @@
 # https://hub.docker.com/u/fatedier
 services:
   frpc:
+    restart: unless-stopped
     container_name: frpc
     env_file:
       - path: ./.env
         required: false
     image: fatedier/frpc:v0.65.0
     network_mode: host
-    restart: unless-stopped
     profiles:
       - frpc
     volumes:
       - ./data/frpc.toml:/app/frpc.toml
   frps:
+    restart: unless-stopped
     container_name: frps
     env_file:
       - path: ./.env
         required: false
     image: fatedier/frps:v0.65.0
     network_mode: host
-    restart: unless-stopped
     profiles:
       - frps
     volumes:

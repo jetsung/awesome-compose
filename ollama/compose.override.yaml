@@ -4,7 +4,7 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-11434}:11434
+      - 11434:11434
     volumes: !override
       - ./data/data:/root/.ollama
   rocm:
@@ -12,6 +12,6 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-11434}:11434
+      - 11434:11434
     volumes: !override
       - ./data/data:/root/.ollama

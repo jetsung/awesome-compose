@@ -5,8 +5,8 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SSH_PORT:-2222}:2222
-      - ${WEB_PORT:-8888}:8888
+      - 2222:2222
+      - 8888:8888
     volumes: !override
       - ./data/data:/data
     stdin_open: true

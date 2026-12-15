@@ -22,7 +22,6 @@
 ```bash
 # CUSTOM
 TZ=Asia/Shanghai
-SERV_PORT=18686
 
 # UniDNS
 # 凭据加密主密钥（64 位 hex），使用 `openssl rand -hex 32` 生成；

@@ -104,7 +104,7 @@ server {
 }
 ```
 
-> **注意**：你的 `docker-compose` 中注释掉了 `18083` 端口。如果 Nginx 和 EMQX **不在同一个 Docker 网络**中，你需要把 `# - ${HTTP_PORT:-18083}:18083` 的注释取消，否则宿主机的 Nginx 无法通过 `127.0.0.1:18083` 连上它。
+> **注意**：确保 `compose.yaml` 中已发布 `18083:18083` 端口。如果 Nginx 和 EMQX **不在同一个 Docker 网络**中，需要保留该端口映射，否则宿主机的 Nginx 无法通过 `127.0.0.1:18083` 连上它。
 
 ### 2. 反代 WebSocket (WS/WSS)
 
@@ -178,9 +178,9 @@ services:
     - ../files/.env
     user: 0:0
     ports:
-    - ${TCP_PORT:-1883}:1883      # 用于硬件/App 的原生 MQTT 流量（可选）
-    - ${WS_PORT:-8083}:8083        # 用于前端网页的 WebSocket 流量
-    - ${HTTP_PORT:-18083}:18083    # 用于 Dashboard 管理后台
+    - 1883:1883      # 用于硬件/App 的原生 MQTT 流量（可选）
+    - 8083:8083      # 用于前端网页的 WebSocket 流量
+    - 18083:18083    # 用于 Dashboard 管理后台
     image: emqx/emqx:latest
     restart: unless-stopped
     volumes:

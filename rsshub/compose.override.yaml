@@ -4,7 +4,7 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-1200}:1200
+      - 1200:1200
 
   real-browser:
     env_file:

@@ -6,3 +6,4 @@ services:
     volumes: !override
       - ./data/config:/config
       - ./data/data:/data
+      - ./data/app:/app

@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/openlistteam/openlist
 services:
   openlist:
+    restart: unless-stopped
     container_name: openlist
     env_file:
       - path: ./.env
@@ -9,11 +10,10 @@ services:
     image: openlistteam/openlist:latest
     ports:
       - 5244:5244
-    restart: unless-stopped
     user: '0:0'
     volumes:
       - ./data/data:/opt/openlist/data
   ocr:
+    restart: unless-stopped
     container_name: ocr
     image: openlistteam/ocr_api_server:main
-    restart: unless-stopped

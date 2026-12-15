@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/calciumion/new-api
 services:
   new-api:
+    restart: unless-stopped
     container_name: new-api
     env_file:
       - path: ./.env
@@ -18,7 +19,6 @@ services:
     image: calciumion/new-api:latest
     ports:
       - 3000:3000
-    restart: unless-stopped
     volumes:
       - ./data/data:/data
       - ./data/logs:/app/logs

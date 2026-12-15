@@ -4,9 +4,9 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${WEB_PORT:-8384}:8384
-      - ${SERV_PORT:-22000}:22000/tcp
-      - ${SERV_PORT:-22000}:22000/udp
-      - ${DISCOVERY_PORT:-21027}:21027/udp
+      - 8384:8384
+      - 22000:22000/tcp
+      - 22000:22000/udp
+      - 21027:21027/udp
     volumes: !override
       - ./data/data:/var/syncthing

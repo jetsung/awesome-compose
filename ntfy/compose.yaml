@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/binwiederhier/ntfy
 services:
   ntfy:
+    restart: unless-stopped
     command: ["serve"]
     container_name: ntfy
     env_file:
@@ -15,7 +16,6 @@ services:
     image: binwiederhier/ntfy:latest
     ports:
       - 80:80
-    restart: unless-stopped
     volumes:
       - ./data/cache:/var/cache/ntfy
       - ./data/etc:/etc/ntfy

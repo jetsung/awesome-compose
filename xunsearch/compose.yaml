@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/hightman/xunsearch
 services:
   xunsearch:
+    restart: unless-stopped
     container_name: xunsearch
     env_file:
       - path: ./.env
@@ -10,6 +11,5 @@ services:
     ports:
       - 8383:8383
       - 8384:8384
-    restart: unless-stopped
     volumes:
       - ./data/data:/usr/local/xunsearch/data

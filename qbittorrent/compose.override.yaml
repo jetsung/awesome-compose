@@ -4,9 +4,9 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-8989}:8989
-      - ${QB_BT_PORT:-6881}:6881
-      - ${QB_BT_PORT:-6881}:6881/udp
+      - 8989:8989
+      - 6881:6881
+      - 6881:6881/udp
     volumes: !override
       - ./data/config:/config
       - ./data/downloads:/Downloads

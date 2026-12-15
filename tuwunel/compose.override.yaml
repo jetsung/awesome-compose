@@ -5,6 +5,6 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-8008}:8008
+      - 8008:8008
     volumes: !override
       - ./data/data:/var/lib/tuwunel

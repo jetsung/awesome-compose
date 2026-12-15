@@ -7,6 +7,7 @@ x-db-credentials: &db-credentials
   POSTGRES_DB: &db-name listmonk
 services:
   app:
+    restart: unless-stopped
     # listmonk app
     command: [sh, -c, "./listmonk --install --idempotent --yes --config '' && ./listmonk --upgrade --yes --config '' && ./listmonk --config ''"]
     container_name: listmonk_app
@@ -36,10 +37,10 @@ services:
       - listmonk
     ports:
       - "9000:9000" # To change the externally exposed port, change to: $custom_port:9000
-    restart: unless-stopped
     volumes:
       - ./data/uploads:/listmonk/uploads:rw
   db:
+    restart: unless-stopped
     # Postgres database
     container_name: listmonk_db
     environment:
@@ -54,7 +55,6 @@ services:
       - listmonk
     ports:
       - "127.0.0.1:5432:5432" # Only bind on the local interface. To connect to Postgres externally, change this to 0.0.0.0
-    restart: unless-stopped
     volumes:
       - ./data/listmonk-data:/var/lib/postgresql/data
 networks:

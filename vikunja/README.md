@@ -22,7 +22,6 @@ Vikunja 默认使用 SQLite，单容器即可运行，无需额外的数据库�
 ```bash
 # CUSTOM
 TZ=Asia/Shanghai
-SERV_PORT=3456
 
 # Vikunja
 # 公开访问地址（含端口，用于邮件链接、OAuth 回调等）
@@ -63,7 +62,6 @@ chown -R 1000 ./data
 ```bash
 # CUSTOM
 TZ=Asia/Shanghai
-SERV_PORT=3456
 
 # Vikunja
 # 公开访问地址（含端口，用于邮件链接、OAuth 回调等）
@@ -87,7 +85,7 @@ services:
         required: false
     image: vikunja/vikunja:latest
     ports:
-      - ${SERV_PORT:-3456}:3456
+      - 3456:3456
     volumes:
       - ./data/data:/app/vikunja/files
     restart: unless-stopped
@@ -125,7 +123,7 @@ services:
         required: false
     image: vikunja/vikunja:latest
 #     ports:
-#       - ${SERV_PORT:-3456}:3456
+#       - 3456:3456
     volumes:
       - ./data/files:/app/vikunja/files
     depends_on:
@@ -175,7 +173,7 @@ services:
         required: false
     image: vikunja/vikunja:latest
 #     ports:
-#       - ${SERV_PORT:-3456}:3456
+#       - 3456:3456
     volumes:
       - ./data/files:/app/vikunja/files
     depends_on:

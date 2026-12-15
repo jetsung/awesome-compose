@@ -5,3 +5,4 @@ services:
         required: false
     volumes: !override
       - ./data/data:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock

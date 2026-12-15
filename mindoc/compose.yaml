@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/forkdo/mindoc
 services:
   mindoc:
+    restart: unless-stopped
     container_name: mindoc
     env_file:
       - path: ./.env
@@ -10,6 +11,5 @@ services:
     ports:
       - 8181:8181
     privileged: false
-    restart: unless-stopped
     volumes:
       - ./data/data:/mindoc

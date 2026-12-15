@@ -5,14 +5,16 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-4000}:4000
+      - 4000:4000
+    volumes: !override
+      - ./data/config.yaml:/app/config.yaml
   db:
     env_file:
       - path: ./.prod.env
         required: false
     ports: !reset []
     # ports: !override
-    #   - ${DB_PORT:-5432}:5432
+    #   - 5432:5432
     volumes: !override
       - ./data/postgres:/var/lib/postgresql/data
   prometheus:
@@ -20,7 +22,8 @@ services:
       - path: ./.prod.env
         required: false
     ports: !reset []
-    # ports:
-    #   - "${SERV_PORT_2:-9090}:9090"
+    # ports: !override
+    #   - 9090:9090
     volumes: !override
       - ./data/prometheus:/prometheus
+      - ./data/prometheus.yaml:/etc/prometheus/prometheus.yaml

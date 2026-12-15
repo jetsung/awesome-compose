@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/jetsung/relaydrop
 services:
   relaydrop:
+    restart: unless-stopped
     container_name: relaydrop
     env_file:
       - path: ./.env
@@ -9,4 +10,3 @@ services:
     image: jetsung/relaydrop:latest
     ports:
       - 9090:9090
-    restart: unless-stopped

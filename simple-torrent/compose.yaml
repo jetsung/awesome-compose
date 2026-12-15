@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/jpillora/cloud-torrent
 services:
   cloud-torrent:
+    restart: unless-stopped
     container_name: cloud-torrent
     env_file:
       - path: ./.env
@@ -9,7 +10,6 @@ services:
     image: jpillora/cloud-torrent:latest
     ports:
       - 3000:3000
-    restart: unless-stopped
     volumes:
       - ./data/downloads:/downloads
       - ./data/torrents:/torrents

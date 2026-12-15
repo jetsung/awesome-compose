@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/jevolk/tuwunel
 services:
   tuwunel:
+    restart: unless-stopped
     container_name: tuwunel
     env_file:
       - path: ./.env
@@ -9,6 +10,5 @@ services:
     image: jevolk/tuwunel:latest
     ports:
       - 8008:8008
-    restart: unless-stopped
     volumes:
       - ./data/data:/var/lib/tuwunel

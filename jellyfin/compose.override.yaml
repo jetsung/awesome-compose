@@ -5,8 +5,9 @@ services:
       - path: ./.prod.env
         required: false
     ports: !override
-      - ${SERV_PORT:-8096}:8096/tcp
-      - ${DISCOVERY_PORT:-7359}:7359/udp
+      - 8096:8096/tcp
+      - 7359:7359/udp
     volumes: !override
+      - ./data/config:/config
       - ./data/cache:/cache
       - ./data/media:/media
