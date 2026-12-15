@@ -38,12 +38,7 @@ services:
       - "9000:9000" # To change the externally exposed port, change to: $custom_port:9000
     restart: unless-stopped
     volumes:
-      # --config (file) param is set to empty so that listmonk only uses the env vars (below) for config.
-      # --install --idempotent ensures that DB installation happens only once on an empty DB, on the first ever start.
-      # --upgrade automatically runs any DB migrations when a new image is pulled.
-      # Mount an uploads directory on the host to /listmonk/uploads inside the container.
-      # To use this, change directory path in Admin -> Settings -> Media to /listmonk/uploads
-      - ./uploads:/listmonk/uploads:rw
+      - ./data/uploads:/listmonk/uploads:rw
   db:
     # Postgres database
     container_name: listmonk_db
@@ -61,10 +56,6 @@ services:
       - "127.0.0.1:5432:5432" # Only bind on the local interface. To connect to Postgres externally, change this to 0.0.0.0
     restart: unless-stopped
     volumes:
-      - type: volume
-        source: listmonk-data
-        target: /var/lib/postgresql/data
+      - ./data/listmonk-data:/var/lib/postgresql/data
 networks:
   listmonk:
-volumes:
-  listmonk-data:

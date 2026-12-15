@@ -11,4 +11,4 @@ services:
 #       - 9090:9090
     restart: unless-stopped
     volumes:
-      - ./data:/app/data
+      - ./data/data:/app/data

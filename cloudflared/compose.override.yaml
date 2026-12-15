@@ -1,5 +1,8 @@
 ---
 services:
   cloudflared:
+    env_file:
+      - path: ./.prod.env
+        required: false
     volumes:
-      - ./tunnel_token.txt:/tunnel_token.txt
+      - ./data/tunnel_token.txt:/tunnel_token.txt

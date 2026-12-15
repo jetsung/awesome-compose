@@ -1,12 +1,10 @@
 ---
 # https://quay.io/coreos/etcd
 x-etcd-common: &etcd-common
+  restart: unless-stopped
   image: quay.io/coreos/etcd:v3.6.7
   networks:
     - etcd-net
-  restart: unless-stopped
-  volumes:
-    - /etc/localtime:/etc/localtime
 services:
   etcd1:
     <<: *etcd-common
@@ -22,6 +20,8 @@ services:
       - ETCD_INITIAL_CLUSTER=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
       - ETCD_INITIAL_CLUSTER_STATE=new
       - ETCDCTL_API=3
+    volumes:
+      - /etc/localtime:/etc/localtime
     ports:
       - 20000:2379
       - 20001:2380
@@ -39,6 +39,8 @@ services:
       - ETCD_INITIAL_CLUSTER=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
       - ETCD_INITIAL_CLUSTER_STATE=new
       - ETCDCTL_API=3
+    volumes:
+      - /etc/localtime:/etc/localtime
     ports:
       - 20002:2379
       - 20003:2380
@@ -56,6 +58,8 @@ services:
       - ETCD_INITIAL_CLUSTER=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
       - ETCD_INITIAL_CLUSTER_STATE=new
       - ETCDCTL_API=3
+    volumes:
+      - /etc/localtime:/etc/localtime
     ports:
       - 20004:2379
       - 20005:2380

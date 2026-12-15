@@ -10,3 +10,5 @@ services:
         required: false
     ports:
       - "18686:18686"
+    volumes:
+      - ./data/data:/app/data

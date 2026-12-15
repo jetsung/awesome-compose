@@ -1,7 +1,14 @@
 services:
   server:
-    ports: !override
-      - ${HTTP_PORT:-80}:80
-      - ${HTTPS_PORT:-443}:443
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data:/data
+    ports: !override
+      - 80:80
+      - 443:443
+  runner:
+    env_file:
+      - path: ./.prod.env
+        required: false

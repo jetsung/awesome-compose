@@ -16,3 +16,5 @@ services:
     ports:
       - 9000-9001:9000-9001
     restart: unless-stopped
+    volumes:
+      - ./data/data:/data

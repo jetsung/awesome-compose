@@ -3,6 +3,8 @@ services:
     env_file:
       - path: ./.env
         required: false
+      - path: ./.prod.env
+        required: false
     environment:
       TZ: ${TZ:-Asia/Shanghai}
     ports: !override
@@ -14,5 +16,9 @@ services:
     env_file:
       - path: ./.env
         required: false
+      - path: ./.prod.env
+        required: false
     ports: !reset []
     networks: !reset null
+    volumes: !override
+      - ./data/listmonk-data:/var/lib/postgresql/data

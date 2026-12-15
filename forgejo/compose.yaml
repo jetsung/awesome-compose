@@ -14,9 +14,10 @@ services:
       - 22:22
     restart: unless-stopped
     volumes:
+      - ./data/forgejo:/data
+      - ./data/.ssh:/data/git/.ssh
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
-
   runner:
     container_name: forgejo-runner
     depends_on:
@@ -32,10 +33,10 @@ services:
         required: false
     image: data.forgejo.org/forgejo/runner:13
     restart: unless-stopped
-    volumes:
-      - ./config.yaml:/config.yaml
     command: 'forgejo-runner daemon --config /config.yaml'
-
+    volumes:
+      - ./data/runner:/data
+      - ./data/config.yaml:/config.yaml
   docker-in-docker:
     container_name: docker_dind
     privileged: true
@@ -50,3 +51,5 @@ services:
         required: false
     image: postgres:18
     restart: unless-stopped
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data

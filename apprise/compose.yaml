@@ -2,11 +2,15 @@
 # https://hub.docker.com/r/caronc/apprise
 services:
   apprise:
+    restart: unless-stopped
     container_name: apprise
     env_file:
       - path: ./.env
         required: false
     image: caronc/apprise:latest
+    volumes:
+      - ./data/config:/config
+      - ./data/plugin:/plugin
+      - ./data/attach:/attach
     ports:
       - "8000:8000"
-    restart: unless-stopped

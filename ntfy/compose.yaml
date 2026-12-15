@@ -16,4 +16,7 @@ services:
     ports:
       - 80:80
     restart: unless-stopped
-    # user: UID:GID # optional: replace with your own user/group or uid/gid
+    volumes:
+      - ./data/cache:/var/cache/ntfy
+      - ./data/etc:/etc/ntfy
+      - ./data/lib:/var/lib/ntfy

@@ -1,0 +1,6 @@
+---
+services:
+  bore:
+    env_file:
+      - path: ./.prod.env
+        required: false

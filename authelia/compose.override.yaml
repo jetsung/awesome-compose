@@ -1,5 +1,12 @@
 ---
 services:
   authelia:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/secrets:/secrets
+      - ./data/database:/database
+      - ./data/certs:/certs
     ports: !override
-      - ${SERV_PORT:-9091}:9091
+      - 9091:9091

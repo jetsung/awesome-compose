@@ -2,11 +2,13 @@
 # https://hub.docker.com/r/finab/bark-server
 services:
   bark:
+    restart: unless-stopped
     container_name: bark
     env_file:
       - path: ./.env
         required: false
     image: finab/bark-server:latest
+    volumes:
+      - data:/data
     ports:
       - 8080:8080
-    restart: unless-stopped

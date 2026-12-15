@@ -1,6 +1,9 @@
 services:
   static-web-server:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-80}:80
-    volumes:
+    volumes: !override
       - ./data/downloads:/app/downloads

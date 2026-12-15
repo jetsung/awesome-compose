@@ -19,3 +19,6 @@ services:
     ports:
       - 3000:3000
     restart: unless-stopped
+    volumes:
+      - ./data/data:/data
+      - ./data/logs:/app/logs

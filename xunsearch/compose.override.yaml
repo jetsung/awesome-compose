@@ -1,7 +1,10 @@
 services:
   xunsearch:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT_1:-8383}:8383
       - ${SERV_PORT_2:-8384}:8384
-    volumes:
-      - ./data:/usr/local/xunsearch/data
+    volumes: !override
+      - ./data/data:/usr/local/xunsearch/data

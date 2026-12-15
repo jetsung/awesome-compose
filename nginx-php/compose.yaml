@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./data/www:/var/www/html:rw
-      - ./conf.d:/etc/nginx/conf.d:rw
+      - ./data/conf.d:/etc/nginx/conf.d:rw
   php-fpm:
     container_name: php-fpm
     image: php:fpm-alpine

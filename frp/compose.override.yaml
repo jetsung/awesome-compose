@@ -1,0 +1,10 @@
+---
+services:
+  frpc:
+    env_file:
+      - path: ./.prod.env
+        required: false
+  frps:
+    env_file:
+      - path: ./.prod.env
+        required: false

@@ -1,6 +1,9 @@
 services:
   rustpad:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-3030}:3030
-    volumes:
-      - ./data:/app
+    volumes: !override
+      - ./data/data:/app

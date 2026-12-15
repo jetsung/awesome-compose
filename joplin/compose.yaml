@@ -18,3 +18,5 @@ services:
         required: false
     image: postgres:18
     restart: unless-stopped
+    volumes:
+      - ./data/postgres:/var/lib/postgresql

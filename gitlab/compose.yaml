@@ -13,10 +13,14 @@ services:
       - '22:22'
     restart: unless-stopped
     shm_size: '256m'
-
+    volumes:
+      - ./data/config:/etc/gitlab
+      - ./data/logs:/var/log/gitlab
+      - ./data/data:/var/opt/gitlab
   gitlab-runner:
     container_name: gitlab-runner
     image: gitlab/gitlab-runner:alpine
     restart: unless-stopped
     volumes:
+      - ./data/runner:/etc/gitlab-runner
       - /var/run/docker.sock:/var/run/docker.sock

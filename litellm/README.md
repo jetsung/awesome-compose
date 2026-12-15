@@ -170,8 +170,8 @@ model: openai/nvidia/llama-3.2-nv-embedqa-1b-v2
 
 ### 本地开发（无需 postgres 和 prometheus）
 
-1. 含三文件：compose.yaml, .env, config.yaml
-2. config.yaml 文件已添加了 iflow 的支持。需要设置环境变量 IFLOW_API_BASE 和 IFLOW_API_KEY
+1. 含三文件：compose.yaml, .env, data/config.yaml
+2. data/config.yaml 文件已添加了 iflow 的支持。需要设置环境变量 IFLOW_API_BASE 和 IFLOW_API_KEY
 
 ```yaml
 # compose.yaml
@@ -204,7 +204,7 @@ services:
     #########################################
     ## Uncomment these lines to start proxy with a config.yaml file ##
     volumes:
-     - ./config.yaml:/app/config.yaml
+     - ./data/config.yaml:/app/config.yaml
     command:
      - "--config=/app/config.yaml"
     ##############################################

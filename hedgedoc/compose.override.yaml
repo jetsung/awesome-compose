@@ -1,0 +1,25 @@
+---
+services:
+  backend:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/hedgedoc_uploads:/usr/src/app/backend/uploads
+  frontend:
+    env_file:
+      - path: ./.prod.env
+        required: false
+
+  db:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/hedgedoc_postgres:/var/lib/postgresql
+  proxy:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/caddy_data:/data

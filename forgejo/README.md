@@ -27,8 +27,9 @@ CREATE DATABASE forgejo;
 
 2. 生成 Runner 配置文件
 ```bash
+mkdir -p data
 docker run --rm data.forgejo.org/forgejo/runner:13 \
-  forgejo-runner generate-config > config.yaml
+  forgejo-runner generate-config > data/config.yaml
 ```
 
 > 若 `codeberg.org` 无法访问，可将镜像地址中的 `codeberg.org` 替换为镜像站 `data.forgejo.org`。
@@ -226,7 +227,7 @@ Forgejo Runner 需要先在 Forgejo 实例中注册才能执行任务。
 - 个人用户：`/user/settings/actions/runners`，执行该用户所有仓库的工作流。
 - 仓库管理员：`/{owner}/{repository}/settings/actions/runners`，仅执行单个仓库的工作流。
 
-点击 `Create new runner`，输入名称与描述后，页面会显示 **UUID** 与 **Token**，将其填入 Runner 配置文件 `config.yaml` 的 `server` 段：
+点击 `Create new runner`，输入名称与描述后，页面会显示 **UUID** 与 **Token**，将其填入 Runner 配置文件 `data/config.yaml` 的 `server` 段：
 
 ```yaml
 # ... 其余配置 ...
@@ -248,7 +249,7 @@ server:
 # 在 Forgejo 机器上执行，生成 40 位十六进制密钥，前 16 位为标识符，后 24 位为密钥
 forgejo forgejo-cli actions register --name runner-name --scope myorganization \
     --secret 7c31591e8b67225a116d4a4519ea8e507e08f71f
-# 输出对应的 uuid，填入 config.yaml
+# 输出对应的 uuid，填入 data/config.yaml
 ```
 
 ### Docker-in-Docker
@@ -278,7 +279,8 @@ services:
     # 非 root 用户运行，但需能访问 `./data`
     user: 1001:1001
     volumes:
-      - ./data:/data
+      - ./data/runner:/data
+      - ./data/config.yaml:/config.yaml
     restart: 'unless-stopped'
 
     command: 'forgejo-runner daemon --config /config.yaml'

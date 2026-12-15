@@ -20,12 +20,10 @@ services:
     restart: unless-stopped
     #########################################
     ## Uncomment these lines to start proxy with a config.yaml file ##
-    volumes:
-     - ./config.yaml:/app/config.yaml
     command:
      - "--config=/app/config.yaml"
-    ##############################################
-
+    volumes:
+      - ./data/config.yaml:/app/config.yaml
   db:
     container_name: litellm_db
     healthcheck:
@@ -37,7 +35,8 @@ services:
     ports:
       - "5432:5432"
     restart: unless-stopped
-
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
   prometheus:
     command:
       - "--config.file=/etc/prometheus/prometheus.yaml"
@@ -49,4 +48,5 @@ services:
     restart: unless-stopped
     user: "0:0"
     volumes:
-      - ./prometheus.yaml:/etc/prometheus/prometheus.yaml
+      - ./data/prometheus:/prometheus
+      - ./data/prometheus.yaml:/etc/prometheus/prometheus.yaml

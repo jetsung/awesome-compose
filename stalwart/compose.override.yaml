@@ -1,5 +1,8 @@
 services:
   stalwart:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${HTTP_PORT:-8080}:8080
       - ${HTTPS_PORT:-443}:443
@@ -12,14 +15,17 @@ services:
       - ${POP3_PORT:-110}:110
       - ${POP3S_PORT:-995}:995
   stalwart-3:
+    env_file:
+      - path: ./.prod.env
+        required: false
     extends:
       service: stalwart
-    volumes:
-    # volumes:
-    #   - ./data:/opt/stalwart-mail
-    #   - /opt/stalwart-mail/webadmin.zip:/app/webadmin.zip
-  # ports:
-  #   volumes:
-  #     - ./data:/opt/stalwart-mail
-  #     - /opt/stalwart-mail/webadmin.zip:/tmp/webadmin.zip
-      - ./config.toml:/opt/stalwart/etc/config.toml
+  stalwart-2:
+    env_file:
+      - path: ./.prod.env
+        required: false
+
+  stalwart-4:
+    env_file:
+      - path: ./.prod.env
+        required: false

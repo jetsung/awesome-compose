@@ -23,12 +23,12 @@
 ## 部署
 
 ```bash
-mkdir data
-# 修改 config/config.cfg 中的 domain、nsadmin、records 等配置
+mkdir -p data/config
+# 修改 data/config/config.cfg 中的 domain、nsadmin、records 等配置
 docker compose up -d
 ```
 
-默认配置文件为 [`config/config.cfg`](config/config.cfg)，共 4 个配置段，主要配置项：
+默认配置文件为 [`data/config/config.cfg`](data/config/config.cfg)，共 4 个配置段，主要配置项：
 
 ### `[general]`
 
@@ -100,7 +100,7 @@ server {
 }
 ```
 
-对应将 `config.cfg` 中 API 监听改为本机端口，并启用从请求头获取客户端 IP：
+对应将 `data/config/config.cfg` 中 API 监听改为本机端口，并启用从请求头获取客户端 IP：
 
 ```ini
 [api]
@@ -196,8 +196,8 @@ dig -t txt @auth.example.org <subdomain>.auth.example.org
 ### 第 1 步：部署服务
 
 ```bash
-mkdir data
-# 修改 config/config.cfg 中的 domain、nsname、records 等配置
+mkdir -p data/config
+# 修改 data/config/config.cfg 中的 domain、nsname、records 等配置
 docker compose up -d
 # 检查服务就绪状态
 curl https://auth.example.org/health

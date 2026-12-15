@@ -9,6 +9,6 @@ services:
     image: vikunja/vikunja:latest
     ports:
       - 3456:3456
-    volumes:
-      - ./data:/app/vikunja/files
     restart: unless-stopped
+    volumes:
+      - ./data/data:/app/vikunja/files

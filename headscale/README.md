@@ -17,12 +17,12 @@
 
 下载 `config.yaml` 配置文件
 ```bash
-curl -o config/headscale/config.yaml https://raw.githubusercontent.com/juanfont/headscale/v0.29.3/config-example.yaml
+curl -o data/config/headscale/config.yaml https://raw.githubusercontent.com/juanfont/headscale/v0.29.3/config-example.yaml
 ```
 
 ## 环境变量设置
 
-**注意：** 经测，有些环境变量不生效。建议使用 `config/headscale/config.yaml`。
+**注意：** 经测，有些环境变量不生效。建议使用 `data/config/headscale/config.yaml`。
 ```bash
 # Headscale服务的URL地址
 # 域名，含端口，如 https://headscale.net:443
@@ -279,7 +279,7 @@ TS_EXTRA_ARGS=--login-server=https://headscale.server --accept-routes
 ## 配置
 1. 下载 `config.yaml` 配置文件
 ```bash
-curl -o config/headplane/config.yaml https://raw.githubusercontent.com/tale/headplane/refs/heads/main/config.example.yaml
+curl -o data/config/headplane/config.yaml https://raw.githubusercontent.com/tale/headplane/refs/heads/main/config.example.yaml
 ```
 
 2. 更新配置
@@ -343,7 +343,7 @@ HEADPLANE_OIDC__TOKEN_ENDPOINT_AUTH_METHOD=client_secret_basic
 HEADPLANE_OIDC__SCOPE=openid email profile
 ```
 
-- `config/headplane/config.yaml`
+- `data/config/headplane/config.yaml`
 ```yaml
 oidc:
   headscale_api_key: "<generated-api-key>"

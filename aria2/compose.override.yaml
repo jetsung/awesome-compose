@@ -1,9 +1,11 @@
 ---
 services:
   aria2:
-#     ports: !reset []
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data:/data
+      - ./data/aria2.conf:/root/.aria2/aria2.conf
     ports: !override
-      - ${SERV_PORT:-6800}:6800
-    volumes:
-      - ./data:/data
-      - ./aria2.conf:/root/.aria2/aria2.conf
+      - 6800:6800

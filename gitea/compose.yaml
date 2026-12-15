@@ -14,9 +14,10 @@ services:
       - 22:22
     restart: unless-stopped
     volumes:
+      - ./data/gitea:/data
+      - ./data/.ssh:/data/git/.ssh
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
-
   runner:
     container_name: gitea-runner
     env_file:
@@ -25,9 +26,9 @@ services:
     image: gitea/act_runner:nightly
     restart: unless-stopped
     volumes:
+      - ./data/runner:/data
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./config.yaml:/config.yaml
-
+      - ./data/config.yaml:/config.yaml
   db:
     container_name: gitea-db
     env_file:
@@ -35,3 +36,5 @@ services:
         required: false
     image: postgres:18
     restart: unless-stopped
+    volumes:
+      - ./data/postgres:/var/lib/postgresql

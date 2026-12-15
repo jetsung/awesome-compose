@@ -9,3 +9,5 @@ services:
     extends:
       file: ../postgres/compose.yaml
       service: postgres
+    volumes:
+      - ./data/data:/var/lib/postgresql

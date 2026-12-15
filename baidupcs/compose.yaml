@@ -2,11 +2,17 @@
 # https://hub.docker.com/r/komorebicarry/baidupcs-rust
 services:
   baidupcs:
+    restart: unless-stopped
     container_name: baidupcs
     env_file:
       - path: ./.env
         required: false
     image: komorebicarry/baidupcs-rust:latest
+    volumes:
+      - data/config:/app/config
+      - data/downloads:/app/downloads
+      - data/data:/app/data
+      - data/logs:/app/logs
+      - data/wal:/app/wal
     ports:
       - "18888:18888"
-    restart: unless-stopped

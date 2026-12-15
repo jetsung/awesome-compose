@@ -1,5 +1,36 @@
 services:
   nginx:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - 9000:9000
       - 9001:9001
+  minio1:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data1-1:/data1
+      - ./data/data1-2:/data2
+  minio2:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data2-1:/data1
+      - ./data/data2-2:/data2
+  minio3:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data3-1:/data1
+      - ./data/data3-2:/data2
+  minio4:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data4-1:/data1
+      - ./data/data4-2:/data2

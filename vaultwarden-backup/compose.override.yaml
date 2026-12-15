@@ -1,0 +1,9 @@
+---
+services:
+  backup1:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data:/bitwarden/data/
+      - ./data/data:/config/

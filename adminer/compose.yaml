@@ -3,6 +3,7 @@
 # https://github.com/TimWolla/docker-adminer
 services:
   adminer:
+    restart: unless-stopped
     container_name: adminer
     env_file:
       - path: ./.env
@@ -10,4 +11,3 @@ services:
     image: adminer:latest
     ports:
       - 8080:8080
-    restart: unless-stopped

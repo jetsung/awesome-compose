@@ -1,4 +1,23 @@
 services:
   core:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - 9120:9120
+  postgres:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/postgres-data:/var/lib/postgresql/data
+  ferretdb:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/ferretdb-state:/state
+  periphery:
+    env_file:
+      - path: ./.prod.env
+        required: false

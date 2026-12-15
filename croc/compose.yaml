@@ -1,12 +1,13 @@
 ---
 # https://hub.docker.com/r/schollz/croc
 x-croc-common: &croc-common
-  command: ["relay"]
+  restart: unless-stopped
+  command:
+    - server
   env_file:
     - path: ./.env
       required: false
   image: schollz/croc:latest
-  restart: unless-stopped
 services:
   croc:
     <<: *croc-common

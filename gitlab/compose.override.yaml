@@ -1,6 +1,9 @@
 ---
 services:
   gitlab:
+    env_file:
+      - path: ./.prod.env
+        required: false
     environment:
       # GITLAB_OMNIBUS_CONFIG: |
       #   external_url 'http://gitlab.example.com:8089'
@@ -10,10 +13,10 @@ services:
       - ${HTTP_PORT:-80}:80
       - ${HTTPS_PORT:-443}:443
       - ${SSH_PORT:-22}:22
-    volumes:
-      - './data/config:/etc/gitlab'
-      - './data/logs:/var/log/gitlab'
-      - './data/data:/var/opt/gitlab'
+    volumes: !override
+      - ./data/config:/etc/gitlab
+      - ./data/logs:/var/log/gitlab
+      - ./data/data:/var/opt/gitlab
     configs:
       - source: gitlab
         target: /omnibus_config.rb
@@ -21,9 +24,11 @@ services:
       - gitlab_root_password
 
   gitlab-runner:
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data/runner:/etc/gitlab-runner
-
 configs:
   gitlab:
     file: ./gitlab.rb

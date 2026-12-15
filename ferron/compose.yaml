@@ -16,12 +16,12 @@ services:
     profiles:
       - ferron
     volumes:
-      - ./ferron.kdl:/etc/ferron.kdl
+      - ./data/ferron.kdl:/etc/ferron.kdl
       - ./data/html:/var/www/ferron
   server:
     <<: *ferron-common
     profiles:
       - server
     volumes:
-      - ./ferron.kdl:/etc/ferron.kdl
-      - ./data/ferron-acme:/var/cache/ferron-acme # This volume is needed for persistent automatic TLS cache, otherwise the web server will obtain a new certificate on each restart
+      - ./data/ferron.kdl:/etc/ferron.kdl
+      - ./data/ferron-acme:/var/cache/ferron-acme

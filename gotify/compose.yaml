@@ -12,6 +12,8 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+    volumes:
+      - ./data/gotify:/app/data
   igotify:
     container_name: igotify
     env_file:
@@ -24,3 +26,5 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
+    volumes:
+      - ./data/igotify:/app/data

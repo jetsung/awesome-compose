@@ -1,10 +1,16 @@
 ---
 services:
   logto:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${PORT:-3001}:3001
       - ${ADMIN_PORT:-3002}:3002
 
   postgres:
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data/postgres:/var/lib/postgresql

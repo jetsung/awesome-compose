@@ -1,17 +1,26 @@
 services:
   webui:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-8080}:8080
-    volumes:
+    volumes: !override
       - ./data/backend:/app/backend/data
   server:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-8080}:8080
-    volumes:
+    volumes: !override
       - ./data/backend:/app/backend/data
   ollama:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-8080}:8080
-    volumes:
+    volumes: !override
       - ./data/backend:/app/backend/data
       - ./data/ollama:/root/.ollama

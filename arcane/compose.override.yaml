@@ -1,9 +1,10 @@
 ---
 services:
   arcane:
-    ports: !override
-      - ${SERV_PORT:-3552}:3552
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data:/app/data
-      # - /opt/docker:/opt/docker:ro
+    ports: !override
+      - 3552:3552

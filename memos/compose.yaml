@@ -10,3 +10,5 @@ services:
     ports:
       - 5230:5230
     restart: unless-stopped
+    volumes:
+      - ./data/data:/var/opt/memos

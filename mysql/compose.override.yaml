@@ -1,6 +1,9 @@
 services:
   mysql:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-3306}:3306
-    volumes:
-      - ./data:/var/lib/mysql
+    volumes: !override
+      - ./data/data:/var/lib/mysql

@@ -1,12 +1,21 @@
 services:
   asciinema:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
-      - ${SERV_PORT:-4000}:4000
-    volumes:
+      - 4000:4000
+    volumes: !override
       - ./data/asciinema:/var/opt/asciinema
   server:
+    env_file:
+      - path: ./.prod.env
+        required: false
     extends:
       service: asciinema
   postgres:
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data/postgres:/var/lib/postgresql

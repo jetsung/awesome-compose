@@ -2,6 +2,7 @@
 # https://hub.docker.com/r/messense/aliyundrive-webdav
 services:
   webdav:
+    restart: unless-stopped
     container_name: aliyundrive-webdav
     env_file:
       - path: ./.env
@@ -9,4 +10,3 @@ services:
     image: messense/aliyundrive-webdav:latest
     ports:
       - 8080:8080
-    restart: unless-stopped

@@ -10,6 +10,8 @@ services:
       - init
       - hoppscotch
     restart: unless-stopped
+    volumes:
+      - ./data/data:/var/lib/postgresql
   hoppscotch:
     env_file:
       - path: ./.env

@@ -1,6 +1,9 @@
 services:
   dufs:
-    ports: !override
-      - ${SERV_PORT:-5000}:5000
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data:/data
+    ports: !override
+      - 5000:5000

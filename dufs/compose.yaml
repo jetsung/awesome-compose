@@ -2,11 +2,13 @@
 # https://hub.docker.com/r/sigoden/dufs
 services:
   dufs:
+    restart: unless-stopped
     container_name: dufs
     env_file:
       - path: ./.env
         required: false
     image: sigoden/dufs:latest
+    volumes:
+      - data:/data
     ports:
       - 5000:5000
-    restart: unless-stopped

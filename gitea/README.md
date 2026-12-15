@@ -262,7 +262,8 @@ git clone git@relay.example.com:username/repo.git
 
 #### 初始化配置文件
 ```bash
-docker run --entrypoint="" --rm -it gitea/act_runner:nightly act_runner generate-config > config.yaml
+mkdir -p data
+docker run --entrypoint="" --rm -it gitea/act_runner:nightly act_runner generate-config > data/config.yaml
 ```
 
 #### 获取注册令牌
@@ -277,7 +278,8 @@ export GITEA_RUNNER_REGISTRATION_TOKEN_FILE=/some-dir/runner-token
 
 # Docker 中使用时
 ## 1. 生成密钥文件
-openssl rand -hex 24 > runner-token
+mkdir -p data
+openssl rand -hex 24 > data/runner-token
 
 ## 2. 更新 .env 文件中 GITEA_RUNNER_REGISTRATION_TOKEN_FILE 的环境变量
 ## 若 GITEA_RUNNER_REGISTRATION_TOKEN 与 GITEA_RUNNER_REGISTRATION_TOKEN_FILE 同时设置时，优先使用 GITEA_RUNNER_REGISTRATION_TOKEN
@@ -287,19 +289,19 @@ GITEA_RUNNER_REGISTRATION_TOKEN_FILE=/runner-token
   gitea:
     ...
     volumes:
-      - ./runner-token:/runner-token
+      - ./data/runner-token:/runner-token
 
   runner:
     ...
     volumes:
-      - ./runner-token:/runner-token
+      - ./data/runner-token:/runner-token
 ```
 
 ### 注册 Runner
 ```bash
 ./act_runner register
 # 或
-./act_runner --config config.yaml register
+./act_runner --config data/config.yaml register
 ```
 非交互式
 ```bash
@@ -313,7 +315,7 @@ ghcr.io/catthehacker/ubuntu:act-22.04
 ghcr.io/catthehacker/ubuntu:act-24.04
 ghcr.io/catthehacker/ubuntu:act-latest
 ```
-- 更新 `config.yaml`，使用对应的镜像
+- 更新 `data/config.yaml`，使用对应的镜像
 ```yaml
   labels:
     - "ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-latest"

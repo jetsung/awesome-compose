@@ -1,7 +1,10 @@
 services:
   minio:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${MINIO_SERVER_PORT:-9000}:9000
       - ${MINIO_CONSOLE_PORT:-9001}:9001
-    volumes:
-      - ./data:/data
+    volumes: !override
+      - ./data/data:/data

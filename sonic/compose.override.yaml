@@ -1,6 +1,9 @@
 services:
   sonic:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-1491}:1491
-    volumes:
+    volumes: !override
       - ./data/store/:/var/lib/sonic/store/

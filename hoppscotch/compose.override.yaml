@@ -1,17 +1,32 @@
 services:
   postgres:
-    volumes:
-      - ./data:/var/lib/postgresql
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data:/var/lib/postgresql
   hoppscotch:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${HOPPSCOTCH_PORT:-80}:80
       - ${APP_PORT:-3200}:3200
   admin:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${ADMIN_PORT:-3100}:80
   frontend:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${FRONTEND_PORT:-3000}:80
   backend:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${BACKEND_PORT:-3170}:80

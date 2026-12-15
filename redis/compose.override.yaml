@@ -1,6 +1,9 @@
 services:
   redis:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-6379}:6379
-    volumes:
-      - ./data:/data
+    volumes: !override
+      - ./data/data:/data

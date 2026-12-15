@@ -2,12 +2,14 @@
 # https://ghcr.io/agentgateway/agentgateway
 services:
   agentgateway:
+    restart: unless-stopped
     container_name: agentgateway
     env_file:
       - path: ./.env
         required: false
     image: ghcr.io/agentgateway/agentgateway:latest
+    volumes:
+      - data:/config
     ports:
       - "3000:3000"
       - "4000:4000"
-    restart: unless-stopped

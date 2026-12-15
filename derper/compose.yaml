@@ -2,6 +2,7 @@
 # https://github.com/kaaanata/derper-docker/pkgs/container/derper
 services:
   derper:
+    restart: unless-stopped
     container_name: derper
     env_file:
       - path: ./.env
@@ -11,4 +12,3 @@ services:
       - 80:80
       - 443:8443
       - 3478:3478/udp
-    restart: unless-stopped

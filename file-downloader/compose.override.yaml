@@ -1,4 +1,7 @@
 services:
   file-downloader:
-    volumes:
-      - ./data:/app/downloads
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data:/app/downloads

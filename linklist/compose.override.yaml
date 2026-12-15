@@ -1,8 +1,8 @@
 ---
 services:
   linklist:
-#     ports: !reset []
-#     ports: !override
-#       - ${SERV_PORT:-9090}:9090
-#     volumes:
-#       - ./data:/app/data
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data:/app/data

@@ -2,17 +2,20 @@
 # https://github.com/getarcaneapp/arcane/pkgs/container/arcane
 services:
   arcane:
+    restart: unless-stopped
     container_name: arcane
     env_file:
       - path: ./.env
         required: false
+    image: ghcr.io/getarcaneapp/manager:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - data:/app/data
     healthcheck:
       test: ['CMD-SHELL', 'curl -fsS http://localhost:3552/api/health >/dev/null || exit 1']
       interval: 10s
       timeout: 3s
       retries: 5
       start_period: 15s
-    image: ghcr.io/getarcaneapp/arcane:latest
     ports:
       - 3552:3552
-    restart: unless-stopped

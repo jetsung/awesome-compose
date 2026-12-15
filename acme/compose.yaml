@@ -2,10 +2,14 @@
 # https://hub.docker.com/r/neilpang/acme.sh
 services:
   acme:
-    command: ["daemon"]
+    restart: unless-stopped
     container_name: acme
+    command:
+      - daemon
     env_file:
       - path: ./.env
         required: false
     image: neilpang/acme.sh:latest
-    restart: unless-stopped
+    volumes:
+      - ./data/acme:/acme.sh
+      - ./data/ssl:/data/ssl

@@ -30,3 +30,5 @@ services:
       retries: 5
     image: postgres:18-alpine
     restart: unless-stopped
+    volumes:
+      - ./data/postgres:/var/lib/postgresql

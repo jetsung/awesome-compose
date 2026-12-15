@@ -1,6 +1,9 @@
 services:
   bark:
-    ports: !override
-      - ${BARK_PORT:-8080}:8080
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data:/data
+    ports: !override
+      - 8080:8080

@@ -1,9 +1,12 @@
 ---
 services:
   apprise:
-    ports: !override
-      - ${SERV_PORT:-8000}:8000
+    env_file:
+      - path: ./.prod.env
+        required: false
     volumes:
-      - ./config:/config
-      - ./plugin:/plugin
-      - ./attach:/attach
+      - ./data/config:/config
+      - ./data/plugin:/plugin
+      - ./data/attach:/attach
+    ports: !override
+      - "8000:8000"

@@ -14,4 +14,5 @@ services:
     # network_mode: host # 不推荐使用
     restart: unless-stopped
     volumes:
+      - ./data/data:/var/lib/tailscale
       - /dev/net/tun:/dev/net/tun

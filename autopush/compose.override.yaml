@@ -1,9 +1,15 @@
 ---
 services:
   autoendpoint:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
-      - ${AUTOEND__PORT:-8000}:8000
+      - 8000:8000
 
   autoconnect:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
-      - ${AUTOCONNECT__PORT:-8080}:8080
+      - 8080:8080

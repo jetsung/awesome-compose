@@ -10,4 +10,6 @@ services:
     image: rclone/rclone:latest
     restart: unless-stopped
     volumes:
-      - ./app:/app
+      - ./data/config:/config
+      - ./data/data:/data
+      - ./data/app:/app

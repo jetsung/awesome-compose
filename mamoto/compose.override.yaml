@@ -4,11 +4,17 @@ x-matomo-db: &matomo-db
   MARIADB_USER: ${MATOMO_DATABASE_USER:-matomo}
 services:
   matomo:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-80}:80
-    volumes:
+    volumes: !override
       - ./data/html:/var/www/html
   db:
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data/db:/var/lib/mysql
     environment: *matomo-db

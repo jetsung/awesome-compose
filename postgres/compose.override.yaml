@@ -1,6 +1,9 @@
 services:
   postgres:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${POSTGRES_PORT:-5432}:5432
-    volumes:
-      - ./data:/var/lib/postgresql
+    volumes: !override
+      - ./data/data:/var/lib/postgresql

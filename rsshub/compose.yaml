@@ -50,6 +50,4 @@ services:
     image: redis:alpine
     restart: always
     volumes:
-      - redis-data:/data
-volumes:
-    redis-data:
+      - ./data/redis-data:/data

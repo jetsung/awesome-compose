@@ -8,3 +8,8 @@ services:
         required: false
     image: jetsung/rclone-backup:latest
     restart: unless-stopped
+    volumes:
+      - ./data/config.json:/app/config/config.json:ro
+      - ./data/rclone:/config/rclone
+      - ./data/logs:/var/log/backup
+      - ./data/acme:/data/backup/acme:ro

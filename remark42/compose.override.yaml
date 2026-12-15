@@ -1,6 +1,9 @@
 services:
   remark:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-8080}:8080
-    volumes:
-      - ./data:/srv/var
+    volumes: !override
+      - ./data/data:/srv/var

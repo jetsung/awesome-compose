@@ -10,4 +10,5 @@ services:
     image: gitlab/gitlab-runner:latest
     restart: unless-stopped
     volumes:
+      - ./data/data:/etc/gitlab-runner
       - /var/run/docker.sock:/var/run/docker.sock

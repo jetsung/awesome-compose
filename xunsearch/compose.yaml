@@ -11,3 +11,5 @@ services:
       - 8383:8383
       - 8384:8384
     restart: unless-stopped
+    volumes:
+      - ./data/data:/usr/local/xunsearch/data

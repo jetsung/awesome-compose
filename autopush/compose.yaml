@@ -2,6 +2,7 @@
 # https://github.com/orgs/forkdo/packages?repo_name=autopush-rs
 services:
   autoendpoint:
+    restart: unless-stopped
     container_name: autoendpoint
     env_file:
       - path: ./.env
@@ -9,9 +10,9 @@ services:
     image: ghcr.io/forkdo/autoendpoint:latest
     ports:
       - 8000:8000
-    restart: unless-stopped
 
   autoconnect:
+    restart: unless-stopped
     container_name: autoconnect
     env_file:
       - path: ./.env
@@ -19,4 +20,3 @@ services:
     image: ghcr.io/forkdo/autoconnect:latest
     ports:
       - 8080:8080
-    restart: unless-stopped

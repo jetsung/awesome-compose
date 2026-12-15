@@ -1,6 +1,10 @@
 services:
   chanify:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
-      - ${SERV_PORT:-80}:80
-    volumes:
-      - ./data:/data
+      - 80:80
+    volumes: !override
+      - ./data/data:/data
+      - ./data/chanify.yaml:/root/.chanify.yml

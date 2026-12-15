@@ -25,7 +25,7 @@ services:
       - TZ=Asia/Shanghai
       - APPRISE_API_ONLY=yes
     volumes:
-      - ./config:/config
+      - ./data/config:/config
 ```
 
 :::warning

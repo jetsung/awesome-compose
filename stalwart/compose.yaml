@@ -36,6 +36,8 @@ services:
     ports: !reset []
     profiles:
       - server3
+    volumes:
+      - ./data/config.toml:/opt/stalwart/etc/config.toml
   stalwart-4:
     <<: *stalwart-common
     ports: !reset []

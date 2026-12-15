@@ -1,4 +1,7 @@
 services:
   phpmyadmin:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-80}:80

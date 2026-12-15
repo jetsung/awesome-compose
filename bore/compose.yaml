@@ -2,11 +2,12 @@
 # https://hub.docker.com/r/ekzhang/bore
 services:
   bore:
-    command: ["server"]
+    restart: unless-stopped
     container_name: bore
+    command:
+      - server
     env_file:
       - path: ./.env
         required: false
     image: ekzhang/bore:latest
     network_mode: host
-    restart: unless-stopped

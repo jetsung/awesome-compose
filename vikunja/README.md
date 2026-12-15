@@ -29,7 +29,7 @@ SERV_PORT=3456
 VIKUNJA_SERVICE_PUBLICURL=http://localhost:3456
 # JWT 认证密钥，必须修改，使用 `openssl rand -hex 32` 生成
 VIKUNJA_SERVICE_JWT_SECRET=<VIKUNJA_SERVICE_JWT_SECRET>
-# SQLite 数据库文件路径（存入挂载目录随 ./data 持久化）
+# SQLite 数据库文件路径（存入挂载目录随 ./data/data 持久化）
 VIKUNJA_DATABASE_PATH=/app/vikunja/files/vikunja.db
 ```
 
@@ -70,7 +70,7 @@ SERV_PORT=3456
 VIKUNJA_SERVICE_PUBLICURL=http://localhost:3456
 # JWT 认证密钥，必须修改，使用 `openssl rand -hex 32` 生成
 VIKUNJA_SERVICE_JWT_SECRET=<VIKUNJA_SERVICE_JWT_SECRET>
-# SQLite 数据库文件路径（存入挂载目录随 ./data 持久化）
+# SQLite 数据库文件路径（存入挂载目录随 ./data/data 持久化）
 VIKUNJA_DATABASE_PATH=/app/vikunja/files/vikunja.db
 ```
 
@@ -89,15 +89,15 @@ services:
     ports:
       - ${SERV_PORT:-3456}:3456
     volumes:
-      - ./data:/app/vikunja/files
+      - ./data/data:/app/vikunja/files
     restart: unless-stopped
 ```
 
 > 注意：不可将宿主目录挂载到 `/app/vikunja` —— 可执行文件位于 `/app/vikunja/vikunja`，覆盖该目录会导致容器报 `exec: "/app/vikunja/vikunja": no such file or directory` 无法启动。
 >
-> 官方镜像预置了 `VIKUNJA_DATABASE_PATH=/db/vikunja.db`（数据库默认存放在 `/db`），`.env` 中的 `VIKUNJA_DATABASE_PATH=/app/vikunja/files/vikunja.db` 是对该预置值的显式覆盖，使数据库文件与上传附件统一存放在 `./data` 挂载目录中。若保持官方默认，也可将挂载改为 `./data:/db`。
+> 官方镜像预置了 `VIKUNJA_DATABASE_PATH=/db/vikunja.db`（数据库默认存放在 `/db`），`.env` 中的 `VIKUNJA_DATABASE_PATH=/app/vikunja/files/vikunja.db` 是对该预置值的显式覆盖，使数据库文件与上传附件统一存放在 `./data/data` 挂载目录中。若保持官方默认，也可将挂载改为 `./data/data:/db`。
 
-SQLite 数据库文件（`vikunja.db`）与上传附件均存放在 `./data` 目录中，备份方式见[数据备份](#数据备份)。
+SQLite 数据库文件（`vikunja.db`）与上传附件均存放在 `./data/data` 目录中，备份方式见[数据备份](#数据备份)。
 
 ## 使用 PostgreSQL
 

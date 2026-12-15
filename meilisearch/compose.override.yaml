@@ -1,6 +1,9 @@
 services:
   meilisearch:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-7700}:7700
-    volumes:
-      - ./data:/meili_data
+    volumes: !override
+      - ./data/data:/meili_data

@@ -28,11 +28,11 @@ x-backup-common: &backup-common
       required: false
   image: ttionya/vaultwarden-backup:latest
   restart: unless-stopped
-  volumes:
-    - ./data:/bitwarden/data/
-    - ./data:/config/
 
 services:
   backup1:
     <<: *backup-common
     container_name: vaultwarden-backup
+    volumes:
+      - ./data/data:/bitwarden/data/
+      - ./data/data:/config/

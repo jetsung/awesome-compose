@@ -9,11 +9,15 @@
 [1]:https://getarcane.app/
 [2]:https://github.com/getarcaneapp/arcane
 [3]:https://github.com/getarcaneapp/arcane/pkgs/container/arcane
-[4]:https://getarcane.app/docs/setup/installation
+[4]:https://getarcane.app/docs/get-started/installation
 
 ---
 
-## [环境变量设置](https://getarcane.app/docs/configuration/environment)
+> [!NOTE]
+> 本文档已更新到 **v3**。从 v2 升级请先阅读官方迁移指南：[Migrate to 3.0](https://getarcane.app/docs/get-started/migrate-v3)。
+> v3 主要变化：镜像由 `ghcr.io/getarcaneapp/arcane` 改为 `ghcr.io/getarcaneapp/manager`（agent 为 `agent`）；所有 Arcane 环境变量需加 `ARCANE_` 前缀（如 `PROJECTS_DIRECTORY` → `ARCANE_PROJECTS_DIRECTORY`），未加前缀的旧变量会阻止启动。
+
+## [环境变量设置](https://getarcane.app/docs/reference/environment-variables)
 ### 项目目录
 ```yaml
 services:
@@ -21,24 +25,28 @@ services:
     volumes:
       - /opt/docker:/opt/docker
 ```
-环境变量设置为
+环境变量设置为（v3 起需加 `ARCANE_` 前缀）
 ```bash
-PROJECTS_DIRECTORY=/opt/docker
+ARCANE_PROJECTS_DIRECTORY=/opt/docker
 ```
 
 ### 数据库
 ```bash
-# SQLite
-DATABASE_URL=file:data/arcane.db?_pragma=journal_mode(WAL)&_pragma=busy_timeout(2500)&_txlock=immediate
+# SQLite（默认，无需设置）
+ARCANE_DATABASE_URL=file:data/arcane.db?_pragma=journal_mode(WAL)&_pragma=busy_timeout(10000)&_txlock=immediate
 
 # PostgreSQL
-DATABASE_URL=postgresql://arcane:changeme@postgres:5432/arcane
+ARCANE_DATABASE_URL=postgres://arcane:changeme@postgres:5432/arcane
 ```
 
 ## 使用教程
 ### 1. 生成密钥
 ```bash
-docker run --rm ghcr.io/getarcaneapp/arcane:latest /app/arcane generate secret
+docker run --rm ghcr.io/getarcaneapp/manager:latest /app/arcane generate secret
+```
+也可以用 OpenSSL 生成（至少 32 个字符）：
+```bash
+openssl rand -hex 32
 ```
 
 ### 2. 启动服务
@@ -47,14 +55,16 @@ docker compose up -d
 ```
 
 ### 3. 登录密码
+v3 不再从日志输出密码。首次启动时自动生成管理员密码并写入容器内 `/app/data/initial-admin-password`，用户名为 `arcane`。复制出初始密码：
 ```bash
-# 用户名：arcane
-# 密码：arcane-admin
-docker logs -f arcane
+docker compose cp arcane:/app/data/initial-admin-password .
+cat initial-admin-password
 ```
+登录后按提示设置新密码。
 
 ## 常见问题
-### [Nginx + Websocket 配置](https://getarcane.app/docs/configuration/websockets-reverse-proxies)
+### [Nginx + Websocket 配置](https://getarcane.app/docs/networking/reverse-proxy)
+反向代理时需在环境变量中把 `ARCANE_APP_URL` 设为对外访问地址，并设置 `ARCANE_TRUSTED_PROXIES` 为代理所在网段（如 `172.18.0.0/16`），否则登录限流会按代理 IP 计数。
 ```conf
 server {
     ...
@@ -82,4 +92,17 @@ services:
     ...
     volumes:
       - /run/user/1000/docker.sock:/var/run/docker.sock
+```
+
+### 健康检查（可选）
+v3 内置 `arcane health` 命令，推荐替代 curl：
+```yaml
+services:
+  arcane:
+    healthcheck:
+      test: ["CMD", "./arcane", "health", "--timeout", "2s"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
 ```

@@ -1,6 +1,9 @@
 services:
   unidns:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-18686}:18686
-    volumes:
-      - ./data:/app/data
+    volumes: !override
+      - ./data/data:/app/data

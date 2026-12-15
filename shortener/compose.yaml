@@ -19,11 +19,11 @@ services:
       - CACHE__URL=valkey://valkey:6379/1
       - GEOIP__ENABLED=true
       - GEOIP__IP2REGION__PATH=./data/ip2region.xdb
-    volumes:
-      - ./config.toml:/app/config.toml
-      - ./data:/app/data
     depends_on:
       - valkey
+    volumes:
+      - ./data/config.toml:/app/config.toml
+      - ./data/data:/app/data
   valkey:
     image: valkey/valkey:latest
     restart: unless-stopped
@@ -34,4 +34,4 @@ services:
       - ${SERV_PORT:-80}:80
     restart: unless-stopped
     volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - ./data/nginx.conf:/etc/nginx/conf.d/default.conf

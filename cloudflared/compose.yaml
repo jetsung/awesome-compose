@@ -2,10 +2,12 @@
 # https://hub.docker.com/r/cloudflare/cloudflared
 services:
   cloudflared:
-    command: ["tunnel", "run"]
+    restart: unless-stopped
     container_name: cloudflared
+    command:
+      - tunnel
+      - run
     env_file:
       - path: ./.env
         required: false
     image: cloudflare/cloudflared:latest
-    restart: unless-stopped

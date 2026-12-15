@@ -35,5 +35,5 @@ services:
       - USERNAME=""
       - PASSWORD=""
     volumes:
-      - ./data:/app/downloads
+      - ./data/data:/app/downloads
 ```

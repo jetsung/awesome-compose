@@ -11,6 +11,8 @@ services:
       - 5244:5244
     restart: unless-stopped
     user: '0:0'
+    volumes:
+      - ./data/data:/opt/openlist/data
   ocr:
     container_name: ocr
     image: openlistteam/ocr_api_server:main

@@ -2,18 +2,18 @@
 # https://hub.docker.com/r/authelia/authelia
 services:
   authelia:
+    restart: unless-stopped
     container_name: authelia
     env_file:
       - path: ./.env
         required: false
+    image: authelia/authelia:latest
+    volumes:
+      - data/config:/config
+      - data/secrets:/secrets
+      - data/database:/database
+      - data/certs:/certs
     healthcheck:
       disable: false
-    image: authelia/authelia:latest
     ports:
       - 9091:9091
-    restart: unless-stopped
-    volumes:
-      - ./config:/config
-      - ./data/secrets:/secrets
-      - ./data/database:/database
-      - ./data/certs:/certs

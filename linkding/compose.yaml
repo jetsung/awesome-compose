@@ -10,3 +10,5 @@ services:
     ports:
       - 9090:9090
     restart: unless-stopped
+    volumes:
+      - ./data/data:/etc/linkding/data

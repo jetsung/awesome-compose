@@ -31,14 +31,14 @@
 | --- | --- |
 | `compose.yaml` | 编排：`shortener`（统一镜像）+ `valkey`（缓存）+ `nginx`（外层反代） |
 | `compose.override.yaml` | 本地覆盖：数据卷与对外端口（`SERV_PORT`，默认 80） |
-| `config.toml` | 服务端配置（环境变量优先于本文件） |
-| `nginx.conf` | 外层 nginx 配置（含专用短域名可选配置） |
+| `data/config.toml` | 服务端配置（环境变量优先于本文件） |
+| `data/nginx.conf` | 外层 nginx 配置（含专用短域名可选配置） |
 | `.env` | 环境变量（`TZ`、`SERV_PORT`） |
 | `backup.sh` | 备份 `./data` 数据目录 |
 
 ## 使用
 
-1. **必改安全配置**（`config.toml`）
+1. **必改安全配置**（`data/config.toml`）
 
    ```bash
    # API 密钥（必填）
@@ -52,7 +52,7 @@
 
 2. **缓存**（默认启用，连接 compose 中的 `valkey` 服务）
 
-   `config.toml` 中 `cache.enabled = true`、`cache.url = "valkey://valkey:6379/1"`。
+   `data/config.toml` 中 `cache.enabled = true`、`cache.url = "valkey://valkey:6379/1"`。
    不需要缓存时将 `enabled` 改为 `false` 并删除 `compose.yaml` 中的 `valkey` 服务与
    `shortener` 的 `depends_on`。
 
@@ -73,7 +73,7 @@
 
 5. **外层 Nginx 反向代理**
 
-   目录内 `nginx.conf` 已是完整可用配置：上游 `shortener:8080`，任意路径**原样转发，
+   目录内 `data/nginx.conf` 已是完整可用配置：上游 `shortener:8080`，任意路径**原样转发，
    无需路径改写**。要点：
 
    - **必设透传头**（后端据此推导 OIDC 回调地址与真实客户端 IP）：
@@ -89,8 +89,8 @@
      会自动透传 `https`；80 端口可 `return 301 https://$host$request_uri` 全站跳转。
 
    - **专用短域名**（可选，链接形如 `https://s.example.com/<code>`，无 `/go/` 前缀）：
-     1. `config.toml` 设置 `short_url = "https://s.example.com"`；
-     2. 启用 `nginx.conf` 中注释的短域名 server 块（`server_name s.example.com`）——
+     1. `data/config.toml` 设置 `short_url = "https://s.example.com"`；
+     2. 启用 `data/nginx.conf` 中注释的短域名 server 块（`server_name s.example.com`）——
         使用 `proxy_pass http://shortener/go/` 直写，任意路径在服务端内部一次映射
         为后端 `/go/<code>` 并直接 308，无需客户端 301 回环；
      3. 该域名同样原样转发到 `shortener:8080`。

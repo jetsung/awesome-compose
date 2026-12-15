@@ -20,7 +20,7 @@ fi
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
 cd "$SCRIPT_DIR"
 
-CONFIG="config/haproxy.cfg"
+CONFIG="data/config/haproxy.cfg"
 ENV_FILE=".env"
 ACTION="add"
 DOMAIN=""
@@ -42,7 +42,7 @@ extract_env_var() {
 
 # 初始化变量
 SOURCE_DIR=$(extract_env_var "SOURCE_DIR" "")
-DEST_DIR=$(extract_env_var "DEST_DIR" "$SCRIPT_DIR/certs")
+DEST_DIR=$(extract_env_var "DEST_DIR" "$SCRIPT_DIR/data/certs")
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do

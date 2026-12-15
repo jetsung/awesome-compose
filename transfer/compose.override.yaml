@@ -1,6 +1,9 @@
 services:
   transfer:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-8080}:8080
-    volumes:
-      - ./data:/uploads
+    volumes: !override
+      - ./data/data:/uploads

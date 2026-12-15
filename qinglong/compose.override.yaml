@@ -1,6 +1,9 @@
 services:
   qinglong:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-5700}:5700
-    volumes:
-      - ./data:/ql/data
+    volumes: !override
+      - ./data/data:/ql/data

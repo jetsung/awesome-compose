@@ -6,3 +6,12 @@ services:
     env_file:
       - path: ./.env
         required: false
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /srv/flarum/apk-repositories:/etc/apk/repositories:ro
+      - /srv/flarum/conf:/flarum/app/conf
+      - /srv/flarum/conf/extend.php:/flarum/app/extend.php
+      - /srv/flarum/assets:/flarum/app/public/assets
+      - /srv/flarum/extensions:/flarum/app/extensions
+      - /srv/flarum/logs:/flarum/app/storage/logs
+      - /srv/flarum/nginx:/etc/nginx/flarum

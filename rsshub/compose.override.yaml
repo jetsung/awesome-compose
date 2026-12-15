@@ -1,4 +1,24 @@
 services:
   rsshub:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-1200}:1200
+
+  real-browser:
+    env_file:
+      - path: ./.prod.env
+        required: false
+
+  browserless:
+    env_file:
+      - path: ./.prod.env
+        required: false
+
+  redis:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/redis-data:/data

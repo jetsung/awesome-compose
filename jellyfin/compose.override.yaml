@@ -1,11 +1,12 @@
 ---
 services:
   jellyfin:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-8096}:8096/tcp
       - ${DISCOVERY_PORT:-7359}:7359/udp
-    volumes:
-      - ./config:/config
+    volumes: !override
       - ./data/cache:/cache
       - ./data/media:/media
-      # - ./data/fonts:/usr/local/share/fonts/custom # 字体

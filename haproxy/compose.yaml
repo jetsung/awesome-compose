@@ -11,3 +11,6 @@ services:
       - 80:80
       - 443:443
     restart: unless-stopped
+    volumes:
+      - ./data/config:/usr/local/etc/haproxy:ro
+      - ./data/certs:/etc/haproxy/certs:ro

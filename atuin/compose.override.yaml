@@ -1,7 +1,10 @@
 ---
 services:
   atuin:
-    ports: !override
-      - ${SERV_PORT:-8888}:8888
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data:/config
+    ports: !override
+      - 8888:8888

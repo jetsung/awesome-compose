@@ -17,6 +17,8 @@ services:
     ports:
       - 80:80
     restart: unless-stopped
+    volumes:
+      - ./data/wordpress:/var/www/html
   db:
     env_file:
       - path: ./.env
@@ -25,3 +27,5 @@ services:
       <<: *db
     image: mysql:9
     restart: unless-stopped
+    volumes:
+      - ./data/mysql:/var/lib/mysql

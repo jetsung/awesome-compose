@@ -10,3 +10,5 @@ services:
     ports:
       - 7700:7700
     restart: unless-stopped
+    volumes:
+      - ./data/data:/meili_data

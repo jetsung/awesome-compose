@@ -1,4 +1,7 @@
 services:
   gitlab-runner:
-    volumes:
-      - ./data:/etc/gitlab-runner
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data:/etc/gitlab-runner

@@ -38,11 +38,10 @@ make init n=ghcr.io/warp-tech/warpgate:latest
 
 ```
 <service>/
+├── compose.override.yaml   # 覆盖配置（本地数据卷、端口映射、生产环境变量）
+├── compose.yaml            # 基础 Compose 配置（挂载统一位于 data/ 目录）
 ├── .env                    # 环境变量（TZ、端口等）
-├── README.md               # 服务说明文档
-├── compose.yaml            # 基础 Compose 配置
-├── compose.override.yaml   # 覆盖配置（端口映射、卷挂载）
-└── backup.sh               # 可选：数据备份脚本
+└── README.md               # 服务说明文档
 ```
 
 ### .env 模板
@@ -68,6 +67,9 @@ services:
 #     ports:
 #       - 80:80
     restart: unless-stopped
+    volumes:
+      - ./data/config:/etc/<项目名>:ro
+      - ./data/data:/data
 ```
 
 ### compose.override.yaml 模板
@@ -76,11 +78,14 @@ services:
 ---
 services:
   <项目名>:
+    env_file:
+      - path: ./.prod.env
+        required: false
 #     ports: !reset []
 #     ports: !override
 #       - ${SERV_PORT:-80}:80
-#     volumes:
-#       - ./data:/data
+    volumes: !override
+      - ./data/data:/data
 ```
 
 ### README.md 模板
@@ -104,36 +109,6 @@ services:
 
 - 引用链接（`[1]:` `[2]:` `[3]:` `[4]:`）的 URL 列表紧跟在简介（`>` 引用块）下方，不要放在文档最后。
 
-### backup.sh 模板
-
-```bash
-#!/usr/bin/env bash
-
-###
-#
-# 备份 <项目名> 数据
-#
-###
-
-if [[ -n "${DEBUG:-}" ]]; then
-    set -eux
-else
-    set -euo pipefail
-fi
-
-[[ -f <项目名>.tar.xz ]] && rm -rf ./<项目名>.tar.xz
-
-[[ -f ./exec_pre.sh ]] && bash ./exec_pre.sh
-
-tar -Jcf <项目名>.tar.xz ./data
-
-[[ -f ./exec_post.sh ]] && bash ./exec_post.sh
-
-#rclone copy ./<项目名>.tar.xz minio:/backup/databases
-echo "backup <项目名> data to minio done."
-echo "Backup of <项目名> data to MinIO completed successfully."
-```
-
 ## Makefile 命令
 
 | 命令 | 说明 |
@@ -150,7 +125,9 @@ echo "Backup of <项目名> data to MinIO completed successfully."
 - 端口使用环境变量 `${SERV_PORT:-80}` 格式，便于 `.env` 覆盖
 - `compose.yaml` 中端口默认注释，`override` 中用 `!override` 或 `!reset` 控制
 - `restart: unless-stopped` 作为默认重启策略
-- 备份脚本打包 `./data` 目录为 `.tar.xz`，支持 `exec_pre.sh` / `exec_post.sh` 钩子
+- `compose.override.yaml` 中通过 `env_file` 引入可选的 `./.prod.env`
+- `compose.yaml` 中所有数据与配置文件挂载统一放在项目 `data/` 目录下，如 `./data/config:/etc/<项目名>:ro`、`./data/data:/data`
+- `compose.override.yaml` 中使用 `volumes: !override` 以 `./data/<对应子目录>` 本地路径覆写数据目录
 
 ## 相关链接
 

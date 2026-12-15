@@ -1,7 +1,13 @@
 services:
   swagger-ui:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${UI_PORT:-8080}:8080
   swagger-editor:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${EDITOR_PORT:-80}:80

@@ -2,11 +2,15 @@
 # https://hub.docker.com/r/emqx/emqx
 services:
   emqx:
+    restart: unless-stopped
     container_name: emqx
     env_file:
       - path: ./.env
         required: false
     image: emqx/emqx:latest
+    volumes:
+      - ./data/data:/opt/emqx/data
+      - ./data/log:/opt/emqx/log
     ports:
       - 1883:1883
       - 8883:8883
@@ -14,5 +18,3 @@ services:
       - 8084:8084
       - 18083:18083
       - 18084:18084
-    restart: unless-stopped
-    user: ${EMQX_UID:-0}:${EMQX_GID:-0}

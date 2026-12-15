@@ -1,6 +1,9 @@
 services:
   mindoc:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-8181}:8181
-    volumes:
-      - ./data:/mindoc
+    volumes: !override
+      - ./data/data:/mindoc

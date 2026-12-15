@@ -1,8 +1,11 @@
 ---
 services:
   new-api:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-3000}:3000
-    volumes:
+    volumes: !override
       - ./data/data:/data
       - ./data/logs:/app/logs

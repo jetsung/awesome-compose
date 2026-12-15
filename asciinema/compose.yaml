@@ -1,13 +1,13 @@
 ---
 # https://ghcr.io/asciinema/asciinema-server
 x-asciinema-common: &asciinema-common
+  restart: unless-stopped
   env_file:
     - path: ./.env
       required: false
   image: ghcr.io/asciinema/asciinema-server:latest
   ports:
     - 4000:4000
-  restart: unless-stopped
 services:
   asciinema:
     <<: *asciinema-common
@@ -16,6 +16,8 @@ services:
         condition: service_healthy
     profiles:
       - asciinema
+    volumes:
+      - data/asciinema:/var/opt/asciinema
   server:
     <<: *asciinema-common
     environment:
@@ -25,14 +27,16 @@ services:
     profiles:
       - server
   postgres:
+    restart: unless-stopped
     environment:
       - POSTGRES_HOST_AUTH_METHOD=trust
+    image: postgres:18
     healthcheck:
       test: [CMD-SHELL, pg_isready -U postgres]
       interval: 2s
       timeout: 5s
       retries: 10
-    image: postgres:18
-    restart: unless-stopped
     profiles:
       - server
+    volumes:
+      - data/postgres:/var/lib/postgresql

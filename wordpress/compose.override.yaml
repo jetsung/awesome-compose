@@ -1,9 +1,15 @@
 services:
   wordpress:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-80}:80
-    volumes:
+    volumes: !override
       - ./data/wordpress:/var/www/html
   db:
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data/mysql:/var/lib/mysql

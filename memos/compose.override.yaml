@@ -1,6 +1,9 @@
 services:
   memos:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-5230}:5230
-    volumes:
-      - ./data:/var/opt/memos
+    volumes: !override
+      - ./data/data:/var/opt/memos

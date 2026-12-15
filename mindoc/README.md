@@ -19,7 +19,7 @@
 
 2. 初始化数据库：
 ```bash
-docker run --rm -v $(pwd)/mindoc:/mindoc forkdo/mindoc:latest install
+docker run --rm -v $(pwd)/data/data:/mindoc forkdo/mindoc:latest install
 ```
 
 3. 启动

@@ -73,10 +73,10 @@ services:
     image: haproxy:alpine
     restart: unless-stopped
     volumes:
-      - ./config:/usr/local/etc/haproxy:ro
+      - ./data/config:/usr/local/etc/haproxy:ro
     network_mode: service:tailscale
 ```
-配置文件 `config/haproxy.cfg`
+配置文件 `data/config/haproxy.cfg`
 <details>
 <summary>点击查看</summary>
 
@@ -195,9 +195,9 @@ services:
     image: openresty/openresty:alpine
     restart: unless-stopped
     volumes:
-      - ./config/nginx.d:/etc/nginx/conf.d:rw
+      - ./data/config/nginx.d:/etc/nginx/conf.d:rw
 ```
-配置文件夹 `config/nginx.d/api.example.com.conf`
+配置文件夹 `data/config/nginx.d/api.example.com.conf`
 
 <details>
 <summary>点击查看</summary>

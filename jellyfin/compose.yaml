@@ -11,3 +11,7 @@ services:
       - 8096:8096/tcp
       - 7359:7359/udp
     restart: unless-stopped
+    volumes:
+      - ./data/config:/config
+      - ./data/cache:/cache
+      - ./data/media:/media

@@ -11,4 +11,5 @@ services:
       - 1491:1491
     restart: unless-stopped
     volumes:
-      - ./config.cfg:/etc/sonic.cfg
+      - ./data/store/:/var/lib/sonic/store/
+      - ./data/config.cfg:/etc/sonic.cfg

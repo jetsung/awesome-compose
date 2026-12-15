@@ -19,7 +19,8 @@
 # 启动
 docker compose --profile server1 up -d
 # 提取 config.toml
-docker cp stalwart:/opt/stalwart/etc/config.toml .
+mkdir -p data
+docker cp stalwart:/opt/stalwart/etc/config.toml data/config.toml
 # 查看密码
 docker logs stalwart
 # 关闭服务
@@ -29,7 +30,7 @@ docker compose --profile server1 down
 2. 将文件配置路径映射
 ```yaml
 volumes:
-  - ./config.toml:/opt/stalwart/etc/config.toml
+  - ./data/config.toml:/opt/stalwart/etc/config.toml
 ```
 
 ## 配置

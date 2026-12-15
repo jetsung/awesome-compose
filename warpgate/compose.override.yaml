@@ -1,11 +1,14 @@
 ---
 services:
   warpgate:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SSH_PORT:-2222}:2222
       - ${WEB_PORT:-8888}:8888
-    volumes:
-      - ./data:/data
+    volumes: !override
+      - ./data/data:/data
     stdin_open: true
     tty: true
     user: 0:0

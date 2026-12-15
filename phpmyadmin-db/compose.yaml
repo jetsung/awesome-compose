@@ -9,7 +9,11 @@ services:
     extends:
       file: ../mysql/compose.yaml
       service: mysql
+    volumes:
+      - ./data/mysql:/var/lib/mysql
   mariadb:
     extends:
       file: ../mariadb/compose.yaml
       service: mariadb
+    volumes:
+      - ./data/mariadb:/var/lib/mysql

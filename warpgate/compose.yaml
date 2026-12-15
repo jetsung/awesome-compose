@@ -11,3 +11,5 @@ services:
       - 2222:2222
       - 8888:8888
     restart: unless-stopped
+    volumes:
+      - ./data/data:/data

@@ -1,14 +1,18 @@
 services:
   emqx:
-    ports: !override
-      - ${TCP_PORT:-1883}:1883
-      - ${SSL_PORT:-8883}:8883
-      - ${WS_PORT:-8083}:8083
-      - ${WSS_PORT:-8084}:8084
-      - ${HTTP_PORT:-18083}:18083
-      - ${HTTPS_PORT:-18084}:18084
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    user: 0:0
+    volumes: !override
       - ./data/data:/opt/emqx/data
       - ./data/log:/opt/emqx/log
-    # - /srv/acme/ssl/emqx.io.key:/etc/emqx/certs/emqx.key
-    # - /srv/acme/ssl/emqx.io.fullchain.cer:/etc/emqx/certs/emqx.cer
+    # - ./data/ssl/emqx.io.key:/etc/emqx/certs/emqx.key
+    # - ./data/ssl/emqx.io.fullchain.cer:/etc/emqx/certs/emqx.cer
+    ports: !override
+      - 1883:1883
+      - 8883:8883
+      - 8083:8083
+      - 8084:8084
+      - 18083:18083
+      - 18084:18084

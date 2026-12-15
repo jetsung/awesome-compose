@@ -27,11 +27,11 @@ llm:
           name: ApiKey
       mode: strict
   models:
-  - name: agnes/agnes-2.5-flash
+  - name: agnes/agnes-3.0-flash
     provider:
       reference: Agnes
     params:
-      model: agnes-2.5-flash
+      model: agnes-3.0-flash
   providers:
   - name: Agnes
     provider:

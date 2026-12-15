@@ -11,3 +11,5 @@ services:
     ports:
       - 5700:5700
     restart: unless-stopped
+    volumes:
+      - ./data/data:/ql/data

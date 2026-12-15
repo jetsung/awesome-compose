@@ -1,11 +1,16 @@
 ---
 services:
   blinko:
-#     ports: !reset []
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data:/app/.blinko
     ports: !override
-      - ${SERV_PORT:-1111}:1111
-    volumes:
-      - ./data:/app/.blinko
+      - 1111:1111
   postgres:
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data/postgres:/var/lib/postgresql

@@ -1,5 +1,8 @@
 services:
   acme:
-    volumes:
-      - ./data/out:/acme.sh
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/acme:/acme.sh
       - ./data/ssl:/data/ssl

@@ -1,7 +1,10 @@
 services:
   etcd:
-    ports: !override
-      - ${SERV_PORT_1:-2379}:2379
-      - ${SERV_PORT_2:-2380}:2380
-    volumes:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
       - ./data:/etcd-data
+    ports: !override
+      - 2379:2379
+      - 2380:2380

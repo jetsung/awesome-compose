@@ -1,5 +1,8 @@
 ---
 services:
   relaydrop:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-9090}:9090

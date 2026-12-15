@@ -1,10 +1,19 @@
 ---
 services:
   headscale:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - "${HEADSCALE_PORT:-8080}:8080"
       - "${METRICS_PORT:-9090}:9090"
-
+    volumes: !override
+      - ./data/headscale:/var/lib/headscale
   headplane:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - "${HEADPLANE_PORT:-3000}:3000"
+    volumes: !override
+      - ./data/headplane:/var/lib/headplane

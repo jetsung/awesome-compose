@@ -315,8 +315,8 @@ services:
     ports: !override
       - "${MCP_PORT:-3000}:3000"
       - "${LLM_PORT:-4000}:4000"
-    volumes:
-      - ./data:/config
+    volumes: !override
+      - ./data/data:/config
 ```
 
 3. **启动服务**

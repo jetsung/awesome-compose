@@ -11,3 +11,5 @@ services:
       - 6157:6157
       - 2222:2222
     restart: unless-stopped
+    volumes:
+      - ./data/data:/opengist

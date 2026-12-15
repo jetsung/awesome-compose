@@ -41,8 +41,8 @@ docker run -d -p 6800:6800 -v $(pwd):/data --name aria2 ghcr.io/jetsung/aria2:la
 
 ```bash
 docker run -d -p 6800:6800 \
-  -v $(pwd)/aria2.conf:/root/.aria2/aria2.conf \
-  -v $(pwd)/data:/data \
+  -v $(pwd)/data/aria2.conf:/root/.aria2/aria2.conf \
+  -v $(pwd)/data/data:/data \
   --name aria2 ghcr.io/jetsung/aria2:latest
 ```
 
@@ -97,8 +97,8 @@ services:
     ports:
       - "6800:6800"
     volumes:
-      - ./data:/data
-      - ./aria2.conf:/root/.aria2/aria2.conf
+      - ./data/data:/data
+      - ./data/aria2.conf:/root/.aria2/aria2.conf
     restart: unless-stopped
 ```
 

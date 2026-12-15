@@ -52,13 +52,13 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/keys authelia/authelia:lates
 docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd)":/keys authelia/authelia:latest authelia crypto certificate rsa generate --common-name example.com --directory /keys
 ```
 
-### 全局配置文件 `config/configuration.yml`
+### 全局配置文件 `data/config/configuration.yml`
 - 下载模板文件 [`configuration.template.yml`](configuration.template.yml)
 ```bash
-curl -Lo config/configuration.yml https://raw.githubusercontent.com/forkdo/authelia-chinese-docs/refs/heads/master/config.template.yml
+curl -Lo data/config/configuration.yml https://raw.githubusercontent.com/forkdo/authelia-chinese-docs/refs/heads/master/config.template.yml
 ```
 
-### 账号配置文件 `config/users_database.yml`
+### 账号配置文件 `data/config/users_database.yml`
 ```yaml
 users:
   authelia: # 账户名称
@@ -84,8 +84,8 @@ docker run --rm authelia/authelia:latest authelia crypto hash generate argon2 --
 docker run --rm authelia/authelia:latest authelia crypto rand --length 64 --charset alphanumeric | awk -F ': ' '{print $2}'
 ```
 ```bash
-mkdir secrets
-pushd secrets
+mkdir -p data/secrets
+pushd data/secrets
 docker run --rm authelia/authelia:latest authelia crypto rand --length 64 --charset alphanumeric | awk -F ': ' '{print $2}' | tee JWT_SECRET
 docker run --rm authelia/authelia:latest authelia crypto rand --length 64 --charset alphanumeric | awk -F ': ' '{print $2}' | tee SESSION_SECRET
 docker run --rm authelia/authelia:latest authelia crypto rand --length 64 --charset alphanumeric | awk -F ': ' '{print $2}' | tee STORAGE_PASSWORD
@@ -158,7 +158,7 @@ docker run --rm authelia/authelia:latest authelia crypto hash generate pbkdf2 --
 # Digest: $pbkdf2-sha512$310000$Y6NvXVmn8Fer2uYm946rTg$ogdFbCnod4/qF2pu9oZO3MBAzm3hkgZdTKFRuGnurfoGQeoK/1ZHsb4ezWm70KBZmL/FRTPZki0e5jj.8WzQxQ
 ```
 > Random Password: 填入接入的平台  
-> Digest: 填入文件 config/configuration.yml
+> Digest: 填入文件 data/config/configuration.yml
 
 - 回调地址参考：https://www.authelia.com/integration/openid-connect/introduction/
 

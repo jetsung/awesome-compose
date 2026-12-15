@@ -3,7 +3,7 @@ services:
     image: ghcr.io/hedgedoc/hedgedoc/backend:2.0.0-alpha.3
     volumes:
       - ./.env:/usr/src/app/backend/.env
-      - hedgedoc_uploads:/usr/src/app/backend/uploads
+      - ./data/hedgedoc_uploads:/usr/src/app/backend/uploads
   frontend:
     env_file:
       - path: ./.env
@@ -16,7 +16,7 @@ services:
       POSTGRES_DB: "${HD_DATABASE_NAME}"
     image: postgres:18
     volumes:
-      - hedgedoc_postgres:/var/lib/postgresql
+      - ./data/hedgedoc_postgres:/var/lib/postgresql
   proxy:
     environment:
       HD_BASE_URL: "${HD_BASE_URL}"
@@ -27,9 +27,5 @@ services:
       - "443:443/udp"
     restart: unless-stopped
     volumes:
-      - $PWD/Caddyfile:/etc/caddy/Caddyfile
-      - caddy_data:/data
-volumes:
-  caddy_data:
-  hedgedoc_uploads:
-  hedgedoc_postgres:
+      - ./data/Caddyfile:/etc/caddy/Caddyfile
+      - ./data/caddy_data:/data

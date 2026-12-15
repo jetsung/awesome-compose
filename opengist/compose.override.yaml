@@ -1,7 +1,10 @@
 services:
   opengist:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-6157}:6157
       - ${OG_SSH_PORT:-2222}:${OG_SSH_PORT:-2222}
-    volumes:
-      - ./data:/opengist
+    volumes: !override
+      - ./data/data:/opengist

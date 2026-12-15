@@ -15,6 +15,7 @@ make init n=https://hub.docker.com/r/gotify/server p=1
 - 每个服务都可以有一个 `.env` 文件
 - 每个服务都有一个单独的 `compose.yaml` 文件和 `compose.override.yaml` 文件
 - 每个服务都有一个单独的 `README.md` 文件
+- 所有挂载统一放在服务目录的 `data/` 下；`compose.override.yaml` 使用 `volumes: !override` 指向 `./data/...` 本地目录
 
 ### 模板
 - **README.md**
@@ -36,20 +37,21 @@ make init n=https://hub.docker.com/r/gotify/server p=1
 - **`compose.override.yaml`**
 ```yaml
 ---
-
 services:
   SERVER_NAME:
-    # ports: ! reset []
+    env_file:
+      - path: ./.prod.env
+        required: false
+    # ports: !reset []
     ports: !override
-      - ${SERV_PORT:-8080}:8080
-    volumes:
-      - data:/data
+      - 8080:8080
+    volumes: !override
+      - ./data:/data
 ```
 
 - **`.env`**
 ```dotenv
 TZ=Asia/Shanghai
-SERV_PORT=
 ```
 
 ## 列表
@@ -74,7 +76,6 @@ SERV_PORT=
 | 在用 | [bore](./bore/) | 简单易用的内网穿透工具，用于将本地服务暴露到公网 |
 | | [blinko](./blinko/) | 下一代开源 AI 驱动的卡片笔记，旨在帮助你快速捕捉和整理灵感，确保创意永不枯竭 |
 | | [chanify](./chanify/) | 安全的消息推送服务，支持多平台通知推送 |
-| 在用 | [claude-code-router](./claude-code-router/) | 代码路由工具 |
 | | [cloudflared](./cloudflared/) | cloudflared 是 Cloudflare 隧道客户端。将 Cloudflare 网络的流量代理到你的起源节点。 |
 | 在用 | [croc](./croc/) | 跨平台文件传输工具，可在两台计算机之间安全地传输文件 |
 | 在用 | [derper](./derper/) | Derper （指定数据包加密中继）服务器负责管理设备连接和网络地址转换（NAT）穿越。 |
@@ -117,7 +118,7 @@ SERV_PORT=
 | | [open-webui](./open-webui/) | 现代化的 Web UI 界面 |
 | 在用 | [opengist](./opengist/) | 自托管的代码片段管理服务 |
 | 在用 | [openlist](./openlist/) | 网盘列表管理工具 |
-| 在用 | [openssh-server](./openssh-server/) | SSH 服务器，用于远程安全连接 |
+| | [openssh-server](./openssh-server/) | SSH 服务器，用于远程安全连接 |
 | 在用 | [pgadmin](./pgadmin/) | PostgreSQL 数据库的开源管理和开发平台 |
 | | [pgadmin-db](./pgadmin-db/) | 为 pgAdmin 提供数据库支持的服务 |
 | | [phpmyadmin](./phpmyadmin/) | 以 Web 为基础的 MySQL 数据库管理工具 |
@@ -192,6 +193,8 @@ jq '.templates=[] | .name="Jetsung Arcane Templates" | .description="Jetsung Doc
 
 - 格式化 `yml` 文件  
   https://github.com/jumanjihouse/pre-commit-hook-yamlfmt
+
+## 审阅完 `e`
 
 
 ## 仓库镜像

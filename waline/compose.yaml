@@ -15,3 +15,5 @@ services:
     ports:
       - 8360:8360
     restart: unless-stopped
+    volumes:
+      - ./data/data:/app/db

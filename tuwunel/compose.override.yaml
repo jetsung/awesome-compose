@@ -1,7 +1,10 @@
 ---
 services:
   tuwunel:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-8008}:8008
-    volumes:
-      - ./data:/var/lib/tuwunel
+    volumes: !override
+      - ./data/data:/var/lib/tuwunel

@@ -1,5 +1,8 @@
 ---
 services:
   tailscale:
-    volumes:
-      - ./data:/var/lib/tailscale
+    env_file:
+      - path: ./.prod.env
+        required: false
+    volumes: !override
+      - ./data/data:/var/lib/tailscale

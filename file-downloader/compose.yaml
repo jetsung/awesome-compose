@@ -7,3 +7,5 @@ services:
         required: false
     image: ghcr.io/idevsig/file-downloader:dev
     restart: unless-stopped
+    volumes:
+      - ./data/data:/app/downloads

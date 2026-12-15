@@ -9,10 +9,10 @@ services:
     image: fatedier/frpc:v0.65.0
     network_mode: host
     restart: unless-stopped
-    volumes:
-      - ./frpc.toml:/app/frpc.toml
     profiles:
       - frpc
+    volumes:
+      - ./data/frpc.toml:/app/frpc.toml
   frps:
     container_name: frps
     env_file:
@@ -21,7 +21,7 @@ services:
     image: fatedier/frps:v0.65.0
     network_mode: host
     restart: unless-stopped
-    volumes:
-      - ./frps.toml:/app/frps.toml
     profiles:
       - frps
+    volumes:
+      - ./data/frps.toml:/app/frps.toml

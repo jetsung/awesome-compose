@@ -13,6 +13,8 @@ services:
     image: ollama/ollama:latest
     profiles:
       - ollama
+    volumes:
+      - ./data/data:/root/.ollama
   rocm:
     devices:
       - /dev/kfd
@@ -20,3 +22,5 @@ services:
     image: ollama/ollama:rocm
     profiles:
       - rocm
+    volumes:
+      - ./data/data:/root/.ollama

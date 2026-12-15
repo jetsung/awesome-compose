@@ -1,7 +1,13 @@
 services:
   croc:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - 9009-9013:9009-9013
   server:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - 39009-39013:9009-9013

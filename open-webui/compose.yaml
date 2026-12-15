@@ -20,14 +20,16 @@ services:
       - host.docker.internal:host-gateway
     profiles:
       - webui
-  # Ollama 独立模式
+    volumes:
+      - ./data/backend:/app/backend/data
   server:
     <<: *webui-common
     environment:
       OLLAMA_BASE_URL: http://example.com
     profiles:
       - server
-  # Ollama 容器模式
+    volumes:
+      - ./data/backend:/app/backend/data
   ollama:
     <<: *webui-common
     environment:
@@ -35,3 +37,6 @@ services:
     image: ghcr.io/open-webui/open-webui:ollama
     profiles:
       - ollama
+    volumes:
+      - ./data/backend:/app/backend/data
+      - ./data/ollama:/root/.ollama

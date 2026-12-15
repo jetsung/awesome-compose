@@ -10,3 +10,5 @@ services:
     ports:
       - 80:80
     restart: unless-stopped
+    volumes:
+      - ./data/downloads:/app/downloads

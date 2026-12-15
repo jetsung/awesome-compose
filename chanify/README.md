@@ -13,6 +13,6 @@
 
 ---
 
-## 配置 [chanify.yaml](chanify.yaml)
+## 配置 [chanify.yaml](data/chanify.yaml)
 
 > `secret` 是必填选项

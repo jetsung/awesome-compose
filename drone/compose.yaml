@@ -2,16 +2,19 @@
 # https://hub.docker.com/r/drone/drone
 services:
   server:
+    restart: unless-stopped
     container_name: drone-server
     env_file:
       - path: ./.env
         required: false
     image: drone/drone:2
+    volumes:
+      - data:/data
     ports:
       - 80:80
       - 443:443
-    restart: unless-stopped
   runner:
+    restart: unless-stopped
     container_name: drone-runner
     depends_on:
       - server
@@ -19,6 +22,5 @@ services:
       - path: ./.env
         required: false
     image: drone/drone-runner-docker:1
-    restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock

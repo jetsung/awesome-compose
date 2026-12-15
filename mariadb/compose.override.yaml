@@ -1,10 +1,12 @@
 services:
   mariadb:
+    env_file:
+      - path: ./.prod.env
+        required: false
     ports: !override
       - ${SERV_PORT:-3306}:3306
-    volumes:
-      - ./data:/var/lib/mysql
-    # 资源限制：防止 MariaDB 占满宿主资源导致 VPS 卡死
+    volumes: !override
+      - ./data/data:/var/lib/mysql
     mem_limit: 1g          # 内存硬上限，超出即被 OOM 终止
     mem_reservation: 512m  # 内存软下限（调度参考）
     cpus: "1.50"           # CPU 硬上限，最多使用 1.5 个核心

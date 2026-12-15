@@ -173,13 +173,13 @@ backend nginx_backend
 # 证书来源目录（包含 .key 和 .fullchain.cer）
 SOURCE_DIR=/path/to/your/certificates
 # PEM 存储目录（HAProxy 使用）
-DEST_DIR=./certs
+DEST_DIR=./data/certs
 ```
 
 ### 2. 常用操作
 
 #### 添加域名
-自动在 `haproxy.cfg` 中添加 ACL、重定向规则，并重载服务：
+自动在 `data/config/haproxy.cfg` 中添加 ACL、重定向规则，并重载服务：
 ```bash
 ./deploy.sh example.com
 ```
