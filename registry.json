@@ -241,19 +241,6 @@
       ]
     },
     {
-      "id": "claude-code-router",
-      "name": "claude-code-router",
-      "description": "一个将 OpenAPI 兼容模式请求转换为 Claude Code 模式的服务。",
-      "version": "1.0.0",
-      "author": "jetsung",
-      "compose_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/claude-code-router/compose.yaml",
-      "env_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/claude-code-router/.env",
-      "documentation_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/claude-code-router/README.md",
-      "tags": [
-        "claude-code-router"
-      ]
-    },
-    {
       "id": "cloudflared",
       "name": "cloudflared",
       "description": " Cloudflare 隧道客户端。通过建立安全的仅出站（Outbound-only）连接，将 Cloudflare 全球网络的流量代理到你的本地或私有起源节点，无需公网 IP 和开放入站端口。",
