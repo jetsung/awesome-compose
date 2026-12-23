@@ -15,7 +15,8 @@ make init n=https://hub.docker.com/r/gotify/server p=1
 - 每个服务都可以有一个 `.env` 文件
 - 每个服务都有一个单独的 `compose.yaml` 文件和 `compose.override.yaml` 文件
 - 每个服务都有一个单独的 `README.md` 文件
-- 所有挂载统一放在服务目录的 `data/` 下；`compose.override.yaml` 使用 `volumes: !override` 指向 `./data/...` 本地目录
+- `compose.yaml` 的数据挂载使用命名卷 `data:<容器内数据目录>`（如 `data:/data`、`data:/app/data`），不使用 `./data/...` 本地路径；需在顶层 `volumes:` 声明，否则报 `undefined volume`；
+- 本地目录挂载统一放在 `compose.override.yaml`，使用 `volumes: !override` 指向服务目录下的 `./data/...`
 
 ### 模板
 - **README.md**
@@ -54,6 +55,45 @@ services:
 TZ=Asia/Shanghai
 ```
 
+## 共享网络（sharenet）
+
+默认情况下，每个服务的 compose 栈使用各自独立的项目网络，不同栈之间的容器互相不可见。需要让多个服务栈直接互通（例如反向代理容器直达后端服务容器）时，可将服务接入外部共享网络 `sharenet`。
+
+### 1. 创建共享网络
+
+```bash
+docker network create --subnet=172.19.0.0/24 sharenet
+```
+
+### 2. 服务接入共享网络
+
+在服务的 `compose.override.yaml` 中声明外部网络并分配固定 IP（以 [mirgit](./mirgit/) 为例）：
+
+```yaml
+---
+services:
+  mirgit:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    networks:
+      sharenet:
+        ipv4_address: 172.19.0.201
+
+networks:
+  sharenet:
+    external: true
+```
+
+- 同网络内的其他容器可直接通过固定 IP（如 `172.19.0.201:18686`）或容器名（如 `mirgit`）访问该服务；
+- 若只需共享网络内访问、不对外发布端口，可同时添加 `ports: !reset []` 取消 `compose.yaml` 中的端口映射。
+
+### 3. 注意事项
+
+- `sharenet` 为外部网络，需在每台宿主机上先行创建，否则 `docker compose` 会报 `network sharenet declared as external, but could not be found`；
+- 固定 IP 须在子网内手动分配、避免冲突（如 flarum 使用 `172.19.0.243`）；
+- 未接入共享网络的服务无法访问网络内地址（如 flarum 的数据库栈单独部署时，经 `extra_hosts: host.docker.internal` 走宿主机端口访问）。
+
 ## 列表
 
 | 状态 | 项目名称 | 描述 |
@@ -61,6 +101,7 @@ TZ=Asia/Shanghai
 | 在用 | [apprise](./apprise/) | 集合通知服务推送的平台 |
 | 在用 | [acme](./acme/) | 自动化证书管理环境，用于自动获取和续期 SSL/TLS 证书 |
 | 在用 | [acme-dns](./acme-dns/) | 简化版 DNS 服务器，附带 RESTful HTTP API，用于自动化 ACME DNS 质询 |
+| 在用 | [acmecast](./acmecast/) | SSL 证书自动签发与部署系统，按流水线自动完成 DNS 挑战、证书部署与自动续期 |
 | | [agentgateway](./agentgateway/) | 一款基于原生人工智能协议（MCP 与 A2A）构建的开源代理，可为跨任何框架和环境的代理与大语言模型（LLM）之间、代理与工具之间以及代理与代理之间的通信，提供即插即用的安全性、可观测性和治理功能。 |
 | | [aether](./aether/) | 加密隧道客户端，自动扫描 Cloudflare WARP 边缘节点建立加密隧道，并在本地暴露 SOCKS5 代理，纯客户端无需自建服务端。 |
 | 在用 | [arcane](./arcane/) | 用于管理你的 Docker 容器、镜像、网络和卷的管理平台 |
@@ -110,6 +151,7 @@ TZ=Asia/Shanghai
 | 在用 | [memos](./memos/) | 隐私优先、自托管的知识库 |
 | 在用 | [mindoc](./mindoc/) | 基于 Go 的简约文档管理系统 |
 | 在用 | [minio](./minio/) | 高性能的对象存储服务，兼容 Amazon S3 API |
+| 在用 | [mirgit](./mirgit/) | 多平台 Git 仓库纯 API 管理器，集中管理 Gitea / GitLab / GitHub 等平台的仓库与镜像目标 |
 | 在用 | [mysql](./mysql/) | 世界最流行的开源关系型数据库管理系统之一 |
 | 在用 | [new-api](./new-api/) | 新一代 AI 基座平台，为您的 AI 应用提供统一的基础设施。承载所有 AI 应用，管理您的数字资产，连接未来的统一接口平台。 |
 | | [nginx-php](./nginx-php/) | 集成 Nginx 和 PHP-FPM 的 Web 服务器环境 |

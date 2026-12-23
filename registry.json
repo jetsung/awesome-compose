@@ -7,6 +7,19 @@
   "version": "1.0.2",
   "templates": [
     {
+      "id": "acmecast",
+      "name": "acmecast",
+      "description": "一个 SSL 证书自动签发与部署系统：以 ACME 协议向 Let's Encrypt（或自建 CA）申请证书，按流水线自动完成 DNS 挑战、证书入库与部署到本地/远程目标，并通过 cron 或到期扫描自动续期，提供带鉴权的 REST API 与前端控制台。",
+      "version": "1.0.0",
+      "author": "jetsung",
+      "compose_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/acmecast/compose.yaml",
+      "env_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/acmecast/.env",
+      "documentation_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/acmecast/README.md",
+      "tags": [
+        "acmecast"
+      ]
+    },
+    {
       "id": "acme",
       "name": "acme.sh",
       "description": "一个纯用 Shell（Unix shell）语言编写的 ACME 协议客户端。",
@@ -706,6 +719,19 @@
       "documentation_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/minio/README.md",
       "tags": [
         "minio"
+      ]
+    },
+    {
+      "id": "mirgit",
+      "name": "mirgit",
+      "description": "一个多平台 Git 仓库纯 API 管理器（Rust axum + Astro），在同一个界面中管理 Gitea / Forgejo / GitLab / GitHub / AtomGit / CNB / 云效 Codeup 等平台的仓库：列表缓存、描述 / 主页 / 可见性编辑与镜像目标配置，绝不执行本地 git 命令，所有操作仅走远程平台 REST API。",
+      "version": "1.0.0",
+      "author": "jetsung",
+      "compose_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/mirgit/compose.yaml",
+      "env_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/mirgit/.env",
+      "documentation_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/mirgit/README.md",
+      "tags": [
+        "mirgit"
       ]
     },
     {

@@ -1,0 +1,18 @@
+---
+# https://ghcr.io/jetsung/mirgit
+services:
+  mirgit:
+    restart: unless-stopped
+    container_name: mirgit
+    env_file:
+      - path: ./.env
+        required: false
+    image: ghcr.io/jetsung/mirgit:latest
+    ports:
+      - 18686:18686
+    volumes:
+      # 命名卷开箱即用；生产部署由 compose.override.yaml 以 !override 覆写为 ./data 本地目录
+      - data:/app/data
+
+volumes:
+  data:

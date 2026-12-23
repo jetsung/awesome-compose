@@ -1,0 +1,21 @@
+---
+services:
+  acmecast:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    ports: !override
+      - 8080:8080
+    volumes: !override
+      - ./data:/data
+    # 容器以 uid 65532 运行，./data 须可写：mkdir -p data && chmod 0777 data
+#   确需 root（如绑定低端口）时取消注释：
+#    user: 0:0
+    # 固定 IP 接入 sharenet 外部网络时取消以下两段注释（见根 README「共享网络（sharenet）」教程）：
+    # networks:
+    #   sharenet:
+    #     ipv4_address: 172.19.0.211
+
+#networks:
+#  sharenet:
+#    external: true

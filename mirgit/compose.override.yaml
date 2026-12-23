@@ -1,0 +1,10 @@
+---
+services:
+  mirgit:
+    env_file:
+      - path: ./.prod.env
+        required: false
+    ports: !override
+      - 18686:18686
+    volumes: !override
+      - ./data:/app/data

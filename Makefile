@@ -46,7 +46,7 @@ create: ## 创建项目：create proj="" git="" image="" huburl=""
     # 生成 .env 文件
 	@echo "# CUSTOM" > "$(proj)/.env"
 	@echo "TZ=Asia/Shanghai" >> "$(proj)/.env"
-	@echo "SERV_PORT=80" >> "$(proj)/.env"
+
 
     # 生成 README.md
 	@echo "# $$(echo "$(proj)" | awk '{print toupper(substr($$0,1,1))substr($$0,2)}')" > "$(proj)/README.md"
@@ -76,7 +76,10 @@ create: ## 创建项目：create proj="" git="" image="" huburl=""
 	@echo '#       - 80:80' >> "$(proj)/compose.yaml"
 	@echo "    restart: unless-stopped" >> "$(proj)/compose.yaml"
 	@echo "    volumes:" >> "$(proj)/compose.yaml"
-	@echo "      - ./data/data:/data" >> "$(proj)/compose.yaml"
+	@echo "      - data:/data" >> "$(proj)/compose.yaml"
+	@echo "" >> "$(proj)/compose.yaml"
+	@echo "volumes:" >> "$(proj)/compose.yaml"
+	@echo "  data:" >> "$(proj)/compose.yaml"
 
     # 生成 compose.override.yaml
 	@echo "---" > "$(proj)/compose.override.yaml"
@@ -86,10 +89,10 @@ create: ## 创建项目：create proj="" git="" image="" huburl=""
 	@echo "      - path: ./.prod.env" >> "$(proj)/compose.override.yaml"
 	@echo "        required: false" >> "$(proj)/compose.override.yaml"
 	@echo "#     ports: !reset []" >> "$(proj)/compose.override.yaml"
-	@echo "#     ports: !override" >> "$(proj)/compose.override.yaml"
-	@echo '#       - $${SERV_PORT:-80}:80' >> "$(proj)/compose.override.yaml"
+	@echo "    ports: !override" >> "$(proj)/compose.override.yaml"
+	@echo "      - 80:80" >> "$(proj)/compose.override.yaml"
 	@echo "    volumes: !override" >> "$(proj)/compose.override.yaml"
-	@echo "      - ./data/data:/data" >> "$(proj)/compose.override.yaml"
+	@echo "      - ./data:/data" >> "$(proj)/compose.override.yaml"
 
 	@echo; \
 	echo "项目 $(proj) 已创建"

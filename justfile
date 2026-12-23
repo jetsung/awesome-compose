@@ -1,6 +1,7 @@
 # Justfile
 #
-# Usage: just init n=<name|url|image_url> [p=1]
+# Usage: just init <name|url|image_url> [p=1]
+# 注意：just 配方参数仅支持位置传参（key=value 会被当作字面量），如：just init filetas
 
 # Disable command echoing by default
 set shell := ["bash", "-c"]
@@ -32,7 +33,7 @@ create proj git="" image="" huburl="":
     # 生成 .env 文件
     echo "# CUSTOM" > "{{proj}}/.env"
     echo "TZ=Asia/Shanghai" >> "{{proj}}/.env"
-    echo "SERV_PORT=80" >> "{{proj}}/.env"
+
 
     # 生成 README.md (首字母大写)
     PROJ_UPPER=$(echo "{{proj}}" | awk '{print toupper(substr($0,1,1))substr($0,2)}')
@@ -63,7 +64,10 @@ create proj git="" image="" huburl="":
     echo "#       - 80:80" >> "{{proj}}/compose.yaml"
     echo "    restart: unless-stopped" >> "{{proj}}/compose.yaml"
     echo "    volumes:" >> "{{proj}}/compose.yaml"
-    echo "      - ./data/data:/data" >> "{{proj}}/compose.yaml"
+    echo "      - data:/data" >> "{{proj}}/compose.yaml"
+    echo "" >> "{{proj}}/compose.yaml"
+    echo "volumes:" >> "{{proj}}/compose.yaml"
+    echo "  data:" >> "{{proj}}/compose.yaml"
 
     # 生成 compose.override.yaml
     echo "---" > "{{proj}}/compose.override.yaml"
@@ -73,10 +77,10 @@ create proj git="" image="" huburl="":
     echo "      - path: ./.prod.env" >> "{{proj}}/compose.override.yaml"
     echo "        required: false" >> "{{proj}}/compose.override.yaml"
     echo "#     ports: !reset []" >> "{{proj}}/compose.override.yaml"
-    echo "#     ports: !override" >> "{{proj}}/compose.override.yaml"
-    echo '#       - ${SERV_PORT:-80}:80' >> "{{proj}}/compose.override.yaml"
+    echo "    ports: !override" >> "{{proj}}/compose.override.yaml"
+    echo "      - 80:80" >> "{{proj}}/compose.override.yaml"
     echo "    volumes: !override" >> "{{proj}}/compose.override.yaml"
-    echo "      - ./data/data:/data" >> "{{proj}}/compose.override.yaml"
+    echo "      - ./data:/data" >> "{{proj}}/compose.override.yaml"
 
     echo
     echo "项目 {{proj}} 已创建"
@@ -85,7 +89,7 @@ create proj git="" image="" huburl="":
 init n p="":
     #!/usr/bin/env bash
     if [ -z "{{n}}" ]; then
-        echo "错误：必须指定 n init n=<name>"
+        echo "错误：必须指定 just init <name>"
         exit 1
     fi
     set -e
@@ -155,7 +159,8 @@ init n p="":
     echo
     PROJECT="$IMAGE_NAME"
     if [ "$last_part" = "NO" ]; then PROJECT="$USER"; fi
-    just create proj="$PROJECT" git="$GIT_URL" image="$FULL_IMAGE:$TAG" huburl="$IMAGE_URL"
+    # 全部使用位置传参：本环境 just 会将 key=value 当作字面量位置参数
+    just create "$PROJECT" "$GIT_URL" "$FULL_IMAGE:$TAG" "$IMAGE_URL"
 
 # 初始化 Arcane 模板 (schema.json, registry.json)
 arcane-init:
