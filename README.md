@@ -151,7 +151,7 @@ networks:
 | 在用 | [memos](./memos/) | 隐私优先、自托管的知识库 |
 | 在用 | [mindoc](./mindoc/) | 基于 Go 的简约文档管理系统 |
 | 在用 | [minio](./minio/) | 高性能的对象存储服务，兼容 Amazon S3 API |
-| 在用 | [mirgit](./mirgit/) | 多平台 Git 仓库纯 API 管理器，集中管理 Gitea / GitLab / GitHub 等平台的仓库与镜像目标 |
+| 在用 | [mirgit](./mirgit/) | 多平台 Git 仓库纯 API 管理器，集中管理 Gitea / GitLab / GitHub 等平台的仓库与镜像目标，内置 MCP 服务 |
 | 在用 | [mysql](./mysql/) | 世界最流行的开源关系型数据库管理系统之一 |
 | 在用 | [new-api](./new-api/) | 新一代 AI 基座平台，为您的 AI 应用提供统一的基础设施。承载所有 AI 应用，管理您的数字资产，连接未来的统一接口平台。 |
 | | [nginx-php](./nginx-php/) | 集成 Nginx 和 PHP-FPM 的 Web 服务器环境 |
@@ -186,7 +186,7 @@ networks:
 | | [tailscale](./tailscale/) | 一个零信任基于身份的连接平台，取代了您的遗留 VPN、SASE 和 PAM，连接远程团队、多云环境、CI/CD 流水线、边缘与物联网设备以及 AI 工作负载 |
 | 在用 | [tuwunel](./tuwunel/) | 功能强大的 Matrix 自建服务器 |
 | | [transfer](./transfer/) | 文件传输服务 |
-| 在用 | [unidns](./unidns/) | 多平台 DNS 记录统一管理系统，聚合阿里云、DNSPod（国内/国际）、EdgeOne（国内/国际）、CloudFlare、火山引擎的域名与解析记录，支持手动/定时同步与 REST API |
+| 在用 | [unidns](./unidns/) | 多平台 DNS 记录统一管理系统，聚合阿里云、DNSPod（国内/国际）、EdgeOne（国内/国际）、CloudFlare、火山引擎的域名与解析记录，支持手动/定时同步、REST API 与内置 MCP 服务 |
 | 在用 | [valkey](./valkey/) | 开源的、内存中的数据存储，用于高速数据处理 |
 | 在用 | [vaultwarden](./vaultwarden/) | Bitwarden 密码管理器的非官方服务器实现 |
 | 在用 | [vaultwarden-backup](./vaultwarden-backup/) | 为 Vaultwarden 提供备份功能的服务 |

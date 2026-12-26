@@ -4,7 +4,7 @@
 
 ---
 
-> [UniDNS][1] 是多平台 DNS 记录统一管理系统：把阿里云、DNSPod（国内/国际）、EdgeOne（国内/国际）、CloudFlare、火山引擎的域名与解析记录聚合到一个界面，统一查看与增删改，并支持手动/定时全量同步。提供带会话鉴权的 REST API，前端在编译期嵌入二进制，单文件 + SQLite 即可运行。
+> [UniDNS][1] 是多平台 DNS 记录统一管理系统：把阿里云、DNSPod（国内/国际）、EdgeOne（国内/国际）、CloudFlare、火山引擎的域名与解析记录聚合到一个界面，统一查看与增删改，并支持手动/定时全量同步。提供带会话鉴权的 REST API 与内置 MCP 服务（Streamable HTTP），前端在编译期嵌入二进制，单文件 + SQLite 即可运行。
 
 [1]:https://unidns.gcli.cn/
 [2]:https://github.com/jetsung/unidns
@@ -97,6 +97,36 @@ docker compose logs -f
 
 > 环境变量中的同步间隔只是初始默认值；登录后在界面「同步设置」修改的值优先（存于数据库）。域名级同步开关同样在界面操作。
 
+## MCP 服务
+
+UniDNS 内置 MCP（Model Context Protocol）服务端，挂载于根路径 `/mcp`，与 Web 控制台和 REST API 共用 18686 端口。传输形态为 Streamable HTTP，仅支持 2025-era 经典协议，没有 stdio 入口（客户端传输类型应选 `http` / `streamableHttp` 等 HTTP 类型）。
+
+认证使用访问令牌（`Authorization: Bearer unidns_…`），在控制台「访问令牌」页面创建，或调用 API 创建（明文仅在创建响应中返回一次）：
+
+```bash
+curl -b cookie.txt -X POST http://127.0.0.1:18686/api/v1/tokens \
+  -H 'Content-Type: application/json' \
+  -d '{"name": "MCP 客户端"}'
+```
+
+MCP 客户端配置示例（通用 `mcpServers` 格式，适用于 Claude Code / Cursor 等）：
+
+```json
+{
+  "mcpServers": {
+    "unidns": {
+      "type": "http",
+      "url": "http://127.0.0.1:18686/mcp",
+      "headers": {
+        "Authorization": "Bearer unidns_…"
+      }
+    }
+  }
+}
+```
+
+VS Code / Windsurf / Zed / Codex 等各客户端配置示例、Inspector 调试与排查（401 / 404）见 [MCP 服务文档](https://unidns.gcli.cn/07-mcp/)。会话保存在内存中，服务重启后失效，客户端重新连接即可。
+
 ## 数据备份
 
 需备份的只有数据目录 `./data`：
@@ -163,6 +193,7 @@ server {
 - 管理员口令以 Argon2id 哈希存储；平台凭据以 AES-256-GCM 加密落库，界面/API 仅显示打码串
 - 会话 Cookie 为 HttpOnly，24 小时不活动过期
 - 删除账户只清理本地数据，不调用平台写接口
+- MCP 端点使用独立 Bearer 访问令牌认证，令牌可随时在控制台撤销（立即失效）
 
 ## 相关链接
 
@@ -171,3 +202,4 @@ server {
 - [DNS 提供商与凭据格式](https://unidns.gcli.cn/04-providers/)
 - [REST API](https://unidns.gcli.cn/05-api/)
 - [本地开发](https://unidns.gcli.cn/06-development/)
+- [MCP 服务](https://unidns.gcli.cn/07-mcp/)

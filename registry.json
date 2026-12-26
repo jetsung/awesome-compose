@@ -1177,7 +1177,7 @@
     {
       "id": "unidns",
       "name": "UniDNS",
-      "description": "多平台 DNS 记录统一管理系统：把阿里云、DNSPod（国内/国际）、EdgeOne（国内/国际）、CloudFlare、火山引擎的域名与解析记录聚合到一个界面，统一查看与增删改，并支持手动/定时全量同步。提供带会话鉴权的 REST API，前端在编译期嵌入二进制，单文件 + SQLite 即可运行。",
+      "description": "多平台 DNS 记录统一管理系统：把阿里云、DNSPod（国内/国际）、EdgeOne（国内/国际）、CloudFlare、火山引擎的域名与解析记录聚合到一个界面，统一查看与增删改，并支持手动/定时全量同步。提供带会话鉴权的 REST API 与内置 MCP 服务（Streamable HTTP），前端在编译期嵌入二进制，单文件 + SQLite 即可运行。",
       "version": "1.0.0",
       "author": "jetsung",
       "compose_url": "https://raw.githubusercontent.com/jetsung/awesome-compose/refs/heads/main/unidns/compose.yaml",
