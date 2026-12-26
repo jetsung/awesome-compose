@@ -15,9 +15,9 @@ address = "0.0.0.0:8080"
 trusted-platform = ""
 
 # 短址专用域名（可选）
-# 未设置：从监听地址推断并追加 /go 前缀（链接形如 http://host:8080/go/<code>）
-# 显式设置：链接直接为 <short_url>/<code>（专用短域名需在外层 nginx 把
-# 根路径短码转发到 /go/，参考 nginx.conf 中注释的短域名 server 块）
+# 未设置：从监听地址推断（链接形如 http://host:8080/<code>，通配地址回退 localhost）
+# 显式设置：链接直接为 <short_url>/<code>（形如 https://s.example.com/<code>；
+# 专用短域名只需外层 nginx 把根路径原样转发，参考 nginx.conf 中注释的短域名 server 块）
 short_url = ""
 
 # 前端静态资源目录（可选）：统一镜像已内置 /app/static，一般无需修改
