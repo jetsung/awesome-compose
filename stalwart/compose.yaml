@@ -1,25 +1,29 @@
 ---
 # https://hub.docker.com/r/stalwartlabs/stalwart
-x-stalwart-common: &stalwart-common
-  container_name: stalwart
-  env_file:
-    - path: ./.env
-      required: false
-  image: stalwartlabs/stalwart:latest
-  restart: unless-stopped
-  stdin_open: true
-  tty: true
 services:
   stalwart:
-    <<: *stalwart-common
+    container_name: stalwart
+    env_file:
+      - path: ./.env
+        required: false
+    image: stalwartlabs/stalwart:latest
+    restart: unless-stopped
+    volumes:
+      # 数据与配置使用命名卷，开箱即用；本地挂载（数据/配置）由 compose.override.yaml 以 !override 覆写
+      - stalwart-data:/var/lib/stalwart
+      - stalwart-etc:/etc/stalwart
     ports:
-      - 443:443
-      - 8080:8080
+      # 默认监听器：25/465/993/995/4190/8080/443（587/143/110 默认无监听器，
+      # 如需 587 提交请按 README「十二、监听器端口说明」添加并重启容器）
       - 25:25
-      - 587:587
       - 465:465
-      - 143:143
       - 993:993
-      - 4190:4190
-      - 110:110
       - 995:995
+      - 4190:4190
+      - 8080:8080
+      # - 587:587   # 添加 587 监听器后取消注释
+# 443 如被 nginx 等占用，改映射到其他端口（如 10443:443）
+
+volumes:
+  stalwart-data:
+  stalwart-etc:

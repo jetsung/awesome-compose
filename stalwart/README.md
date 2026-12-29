@@ -459,7 +459,7 @@ curl -sI https://admin.example.com/admin   # 应返回 200/302（经 Cloudflare�
 
 ## 八、邮件客户端配置（Outlook / Foxmail / Apple Mail 等）
 
-Stalwart 默认不提供 587/143 监听器（见「十二、监听器端口说明」），客户端须用 **465（SMTPS）+ 993（IMAPS）**。多数客户端支持自动发现（依赖已发布的 SRV/autoconfig DNS 记录），手动配置参数如下：
+Stalwart 默认不提供 587/143 监听器（见「十二、监听器端口说明」，587 可按该章手动添加），客户端须用 **465（SMTPS）+ 993（IMAPS）**，或添加 587 监听器后使用。多数客户端支持自动发现（依赖已发布的 SRV/autoconfig DNS 记录），手动配置参数如下：
 
 ### 通用参数
 
@@ -505,9 +505,9 @@ Stalwart 默认不提供 587/143 监听器（见「十二、监听器端口说�
 | TLS 握手失败 | 客户端选了 STARTTLS 模式 | 加密方式改「SSL/TLS」（465/993 是隐式 TLS） |
 | 认证失败（535/LOGIN failed） | 用户名只填了前缀 | 用户名填完整邮箱地址 |
 | 发信被拒 relay denied | 未勾选 SMTP 认证 / 非本机账户登录 | 勾选认证；确认账户已创建且有密码 |
-| 587 端口连不上 | Stalwart 默认无 587 监听器 | 用 465，或在 WebUI 添加 587 监听器（implicit TLS 关闭） |
+| 587 端口连不上 | Stalwart 默认无 587 监听器 | 用 465，或按「十二、监听器端口说明」添加 587 监听器（需重启容器） |
 
-> 若客户端强制尝试 587/143（部分企业策略），需手动添加监听器：WebUI → Settings → Network → Listeners → 添加 SMTP `[::]:587`（Implicit TLS 关）与 IMAP `[::]:143`（Implicit TLS 关），并在 compose 放行对应端口。
+> 若客户端强制尝试 587/143（部分企业策略），按「十二、监听器端口说明」的 JMAP API 命令添加监听器（`implicitTls: false`），**添加后必须重启容器生效**，并在 compose 放行对应端口。
 
 ---
 
@@ -569,12 +569,40 @@ print('INBOX:', st, c)
 m.logout()
 ```
 
+### 入站收件验证（25 端口 + DKIM 验签）
+
+入站链路需外部邮件实际投递验证（自发自收只验证内部投递，不走 25 端口入站路径）：
+
+```bash
+# 方法 1：从外部邮箱（如个人邮箱）发一封测试邮件到本域账户，观察到达情况
+# 方法 2：模拟外部投递（swaks 直连 25 端口，无需 TLS）
+swaks --server mail.example.com:25 --to user@example.com \
+  --from external-test@example.org --header "Subject: inbound test"
+# 预期：250 Message queued → 稍后到达收件箱或 Junk Mail
+```
+
+**验证要点（实测结论）：**
+
+| 检查项 | 方法 | 预期 |
+|---|---|---|
+| 25 端口入站接受 | swaks 直连 25 发信 | `250 Message queued with id ...` |
+| DKIM 验签 | 邮件头 `Authentication-Results` | 真实签名邮件 `dkim=pass` |
+| 传输加密 | `Received` 头 | `using TLSv1.3`（外部服务器支持 TLS 时） |
+| 垃圾过滤行为 | 对比两类邮件归属 | 无签名测试邮件 → **Junk Mail**；合法签名邮件 → **INBOX** |
+
+> **Junk Mail 是正常行为**：无 SPF/DKIM 签名的测试邮件会被 spam 过滤判为垃圾（安全特性，非故障）。真实邮件（带完整签名）会进 INBOX。验证时勿把 Junk 中的测试邮件误判为投递失败。
+>
+> 文件夹名注意：IMAP 中垃圾文件夹名为 `Junk Mail`（含空格），`select('Junk Mail')` 会报 `BAD Unexpected value`，需加引号 `select('"Junk Mail"')`。
+
 ### 端口连通性
 
 ```bash
-for p in 25 465 993 995 4190 8080; do
+for p in 25 465 587 993 995 4190 8080; do
   timeout 3 bash -c "echo > /dev/tcp/127.0.0.1/$p" 2>/dev/null && echo "port $p: OPEN" || echo "port $p: CLOSED"
 done
+# 注意：宿主 OPEN 不等于容器内有服务（docker-proxy 会监听所有映射端口）。
+# 143/110/587 默认无监听器——需在容器内核对：
+docker exec stalwart sh -c 'cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk "\$4==\"0A\" {print \$2}" | cut -d: -f2 | while read h; do printf "%d\n" "0x$h"; done | sort -un'
 ```
 
 ### DNS 传播验证
@@ -600,6 +628,7 @@ dig +short -x <公网IP>                      # PTR
 | 查证书 | `x:Certificate/query` | |
 | 创建证书 | `x:Certificate/set` (create) | File 引用 |
 | 查监听器 | `x:NetworkListener/query` | 含 bind/protocol/implicitTls |
+| 添加监听器 | `x:NetworkListener/set` (create) | 587 等，implicitTls: false；**需重启生效** |
 | 查 HTTP 配置 | `x:Http/get` | clientIpSource/forwardedHops |
 | 重载证书 | `x:Action/set` (create) | @type: ReloadTlsCertificates |
 | 查 DKIM | 域名对象 `dkimManagement` | selectorTemplate / 公钥在 dnsZoneFile |
@@ -614,13 +643,57 @@ dig +short -x <公网IP>                      # PTR
 |---|---|---|---|
 | 25 | SMTP | STARTTLS | 对外收信 |
 | 465 | SMTPS | implicit TLS | 提交（AUTH） |
+| 587 | SMTP | STARTTLS | 提交（AUTH，需手动添加，见下） |
 | 993 | IMAPS | implicit TLS | IMAP 收信 |
 | 995 | POP3S | implicit TLS | POP3 收信 |
 | 4190 | ManageSieve | STARTTLS | 过滤脚本 |
 | 8080 | HTTP | - | Web 管理 / JMAP（反代后端） |
 | 443 | HTTPS | implicit TLS | 容器内（宿主可映射其他端口） |
 
-> Stalwart 默认创建上述 7 个监听器。587/143/110 默认**不创建**，如需请在 WebUI 或 API 添加。
+> Stalwart 默认创建 25/465/993/995/4190/8080/443 七个监听器。**587/143/110 默认不创建**——compose 中映射了这些端口但容器内无服务，连接会被拒绝。
+
+### 添加 587 监听器（STARTTLS 提交）
+
+部分客户端/企业策略强制使用 587（STARTTLS）。通过 JMAP API 添加：
+
+```bash
+curl -s -X POST http://127.0.0.1:8080/jmap/ -u "admin@example.com:<密码>" \
+  -H 'Content-Type: application/json' -d '{
+  "using": ["urn:ietf:params:jmap:core", "urn:stalwart:jmap"],
+  "methodCalls": [[
+    "x:NetworkListener/set",
+    {"accountId": "admin", "create": {
+      "submission587": {
+        "name": "submission587",
+        "bind": {"[::]:587": true},
+        "protocol": "smtp",
+        "useTls": true,
+        "implicitTls": false,
+        "tlsClientAuth": {"@type": "Disabled"}
+      }
+    }, "c1"]
+  }]
+}'
+```
+
+> 关键字段：`implicitTls: false`（STARTTLS 模式，区别于 465 的 `true`）；`bind` 用 `[::]:587`（与现有监听器格式一致）。
+>
+> **监听器变更不动态生效，必须重启容器**：`docker compose restart`（约 15 秒中断）。重启后 `220 mail.example.com Stalwart ESMTP` banner 即出现。
+>
+> 143/110 同理：`protocol` 改为 `imap`/`pop3`、`implicitTls: false`、bind 对应端口。
+
+### 验证 587
+
+```bash
+# banner 探测
+timeout 5 bash -c 'exec 3<>/dev/tcp/127.0.0.1/587; head -1 <&3'
+# 完整 STARTTLS + AUTH 发信（swaks）
+swaks --to recipient@example.com --from user@example.com \
+  --server mail.example.com:587 --auth LOGIN \
+  --auth-user user@example.com --auth-password '<密码>' \
+  --tls --header "Subject: 587 test"
+# 预期：220 banner → STARTTLS → 235 Auth succeeded → 250 Message queued
+```
 
 ---
 
@@ -639,7 +712,95 @@ Stalwart **不自带网页邮箱客户端**（`/account` 仅是自助门户）�
 
 ---
 
-## 十四、故障排查
+## 十四、多域名/反代下管理后台登录失败（受信主机名机制）
+
+### 现象
+
+- 主域名（如 `mail.example.com`，即 `STALWART_PUBLIC_URL` 的主机名）下管理后台**可以正常登录**
+- 用其他域名反代指向同一后端（如 `mail.other.com`）时，登录页报错：**「无法验证该应用的注册信息」**（英文界面为 `Client metadata documents are disabled` 或 `Unknown client id`）
+- 浏览器地址栏 OAuth 参数中 `client_id` / `redirect_uri` 指向新域名，如：
+  ```
+  /login?client_id=https://mail.other.com/account/oauth-client.json&redirect_uri=https://mail.other.com/account/oauth/callback&...
+  ```
+
+### 根因
+
+Stalwart 的 WebUI 是 OAuth 第一方客户端，其 `client_id` 为 `https://<访问主机名>/account/oauth-client.json`。OAuth 服务器**只信任特定主机名**下打开的 WebUI（受信主机名列表）：
+
+| 受信主机名来源 | 说明 |
+|---|---|
+| `STALWART_PUBLIC_URL` 的主机名 | 服务器发布的公网基 URL（如 `https://mail.example.com`） |
+| `SystemSettings.services` 中 JMAP/CalDAV/CardDAV/WebDAV 条目的主机名 | 客户端协议服务主机名 |
+
+新域名不在列表中 → OAuth 服务器拒绝该 `client_id` → 报「无法验证该应用的注册信息」。这是 OAuth 安全设计，防止第三方站点冒充管理后台窃取凭据。
+
+> 注：bootstrap/recovery 模式下 WebUI 在任意地址下均可登录，此限制仅作用于正式模式。
+
+### 解决方案
+
+**方案 1：将新主机名加入受信列表（推荐，多域名并存）**
+
+将新域名设为某个服务协议（如 JMAP）的主机名：
+
+```bash
+curl -s -X POST http://127.0.0.1:8080/jmap/ \
+  -u "admin@example.com:<密码>" \
+ -H 'Content-Type: application/json' \
+  -d '{"using":["urn:ietf:params:jmap:core","urn:stalwart:jmap"],"methodCalls":[["x:SystemSettings/set",{"accountId":"admin","update":{"singleton":{"services":{"jmap":{"hostname":"mail.other.com"}}}}},"c1"]]}'
+```
+
+> ⚠️ 副作用：JMAP 客户端发现（SRV/autoconfig）中 JMAP 主机名也会变为新域名，可能影响邮件客户端自动配置。若 JMAP 客户端仍需走原主机名，改用方案 2 或 3。
+> 修改后重启容器或触发配置重载生效。
+
+**方案 2：修改 `STALWART_PUBLIC_URL` 为新域名（新域名为主要入口时）**
+
+```bash
+# .env 或 compose.override.yaml 中修改
+STALWART_PUBLIC_URL=https://mail.other.com
+# 然后重启容器
+docker compose restart
+```
+
+> 所有发现文档（OAuth/JMAP/OIDC）的 issuer 变为新域名，邮件客户端自动配置也指向新域名。确保新域名的 DNS/证书/反代均已就绪再切换。原域名将不再受信。
+
+**方案 3：反代改写 Host 头为受信主机名（仅临时调试）**
+
+在新域名的 nginx 反代配置中伪装 Host：
+
+```nginx
+location / {
+    proxy_pass http://stalwart;
+    proxy_set_header Host mail.example.com;   # 伪装为受信主机
+    # 其余 proxy_set_header 不变
+}
+```
+
+> 缺点：浏览器地址栏仍是新域名，但 OAuth 回调/重定向指向原主机名，可能跨域跳转或 Cookie 丢失。仅适合临时调试，不推荐生产使用。
+
+### 验证
+
+```bash
+# 确认受信主机名列表（查看 services 配置）
+curl -s -X POST http://127.0.0.1:8080/jmap/ -u "admin@example.com:<密码>" \
+  -H 'Content-Type: application/json' \
+  -d '{"using":["urn:ietf:params:jmap:core","urn:stalwart:jmap"],"methodCalls":[["x:SystemSettings/get",{"accountId":"admin","ids":["singleton"],"accountId":"admin"},"c1"]]}' \
+  | python3 -c "import json,sys; d=json.load(sys.stdin); s=d['methodResponses'][0][1]['list'][0]; print('services:', json.dumps(s.get('services',{}), indent=2))"
+
+# 确认发现文档 issuer 与访问主机名一致
+curl -s https://mail.other.com/.well-known/openid-configuration | python3 -c "import json,sys; print('issuer:', json.load(sys.stdin).get('issuer'))"
+```
+
+浏览器打开新域名 `/admin`，应能正常登录（不再报「无法验证该应用的注册信息」）。
+
+### 与第七章的关系
+
+第七章「Cloudflare 橙云代理接入管理后台」的步骤 4 已涉及受信主机名（橙云场景下 `admin` 主机名需加入受信列表）。本章补充**非 Cloudflare 场景**（普通多域名反代、内网穿透、LAN 地址访问等）的完整机制与多方案对比。两者原理相同：WebUI 登录主机名必须在受信列表内。
+
+---
+
+---
+
+## 十五、故障排查
 
 | 现象 | 原因 | 解决 |
 |---|---|---|
