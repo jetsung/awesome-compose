@@ -1,33 +1,27 @@
+---
 services:
   stalwart:
     env_file:
       - path: ./.prod.env
         required: false
     ports: !override
-      - 8080:8080
-      - 10443:443
+      - 8080:8080    # Web 管理 / JMAP（反代后端）
       - 25:25
       - 465:465
-      - 587:587
-      - 143:143
       - 993:993
-      - 4190:4190
-      - 110:110
       - 995:995
-  stalwart-3:
-    env_file:
-      - path: ./.prod.env
-        required: false
-    extends:
-      service: stalwart
-    volumes: !override
-      - ./data/config.toml:/opt/stalwart/etc/config.toml
-  stalwart-2:
-    env_file:
-      - path: ./.prod.env
-        required: false
-
-  stalwart-4:
-    env_file:
-      - path: ./.prod.env
-        required: false
+      - 4190:4190
+      # 443 如被其他服务（如 nginx）占用，改映射到其他端口：
+      # - 10443:443
+    # 默认使用 compose.yaml 的命名卷（非 root 镜像下权限正确）。
+    # 如改用本地挂载（便于备份/查看），取消注释并先 chown 2000:2000 ./data（容器内 stalwart 用户 uid）：
+    # volumes: !override
+    #   - ./data/data:/var/lib/stalwart
+    #   - ./data/config:/etc/stalwart
+    # 接入共享网络供 nginx 反代直连（按根 README「共享网络（sharenet）」教程启用，IP 按实际网段填写）：
+    # networks:
+    #   sharenet:
+    #     ipv4_address: 172.19.0.x
+#networks:
+#  sharenet:
+#    external: true
