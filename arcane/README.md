@@ -30,6 +30,31 @@ services:
 ARCANE_PROJECTS_DIRECTORY=/opt/docker
 ```
 
+### 运行用户与项目目录权限（PUID/PGID）
+
+manager 镜像以 root 启动，但**初始化后 arcane 会自动降权到 `PUID`/`PGID` 指定的用户；不设置时降权到内置非 root 用户 `65532:65532`**。因此项目目录（`ARCANE_PROJECTS_DIRECTORY`）必须对运行用户可写，否则创建/更新项目会报：
+
+```
+projects directory /srv/dockers is not writable by the runtime user (uid 65532, gid 65532);
+fix its ownership or set PUID/PGID to a user that can write to it
+```
+
+两种修法（二选一，运行用户与目录属主必须匹配）：
+
+```bash
+# 方式一：以普通用户运行，并把项目目录属主改为该用户
+PUID=1000
+PGID=1000
+sudo chown -R 1000:1000 /opt/docker
+
+# 方式二：保持 root 运行（宿主文件均为 root 属主、无普通用户时最省事）
+PUID=0
+PGID=0
+```
+
+> [!TIP]
+> 容器已挂载 `/var/run/docker.sock`，等同 root 权限，`PUID=0` 不会额外扩大安全边界。避免用 `chmod 777` 作为长期方案。
+
 ### 数据库
 ```bash
 # SQLite（默认，无需设置）
@@ -63,6 +88,9 @@ cat initial-admin-password
 登录后按提示设置新密码。
 
 ## 常见问题
+### 创建/更新项目报 "projects directory is not writable by the runtime user"
+容器内运行用户（默认 `65532`）与项目目录属主不匹配所致，见上方「运行用户与项目目录权限（PUID/PGID）」一节：设置 `PUID`/`PGID` 或 `chown` 项目目录，使两者一致。
+
 ### [Nginx + Websocket 配置](https://getarcane.app/docs/networking/reverse-proxy)
 反向代理时需在环境变量中把 `ARCANE_APP_URL` 设为对外访问地址，并设置 `ARCANE_TRUSTED_PROXIES` 为代理所在网段（如 `172.18.0.0/16`），否则登录限流会按代理 IP 计数。
 ```conf

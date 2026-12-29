@@ -1,4 +1,4 @@
-# Stalwart 邮件服务器部署教程
+# Stalwart
 
 [Office Web][1] - [Source][2] - [Docker Image][3] - [Document][4]
 
@@ -330,7 +330,7 @@ curl -s -X POST http://127.0.0.1:8080/jmap/ -u "admin@example.com:<密码>" \
 | MX | `example.com` | `10 mail.example.com.` | 收件路由 |
 | TXT (SPF) | `example.com` | `v=spf1 mx -all` | 发件授权（只能有一条 SPF） |
 | TXT (SPF) | `mail.example.com` | `v=spf1 a -all` | 主机名 SPF |
-| TXT (DKIM) | `v1-*.​_domainkey.example.com` | 从 zone 文件取公钥 | Ed25519 + RSA 各一条 |
+| TXT (DKIM) | `v1-*._domainkey.example.com` | 从 zone 文件取公钥 | Ed25519 + RSA 各一条 |
 | TXT (DMARC) | `_dmarc.example.com` | `v=DMARC1; p=reject; rua=mailto:postmaster@example.com` | 新域可先用 `p=none` 观察 |
 | SRV | `_imaps._tcp` 等 | `0 1 993 mail.example.com.` | 客户端自动发现 |
 | CAA | `example.com` | `0 issue "letsencrypt.org"` | 可选 |
@@ -371,14 +371,16 @@ curl -s -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/dns_records
 
 ---
 
-### Cloudflare CDN / 代理（橙云）：管理后台接入方案
+## 七、Cloudflare 橙云代理接入管理后台
+
+### 适用场景
 
 Cloudflare 橙云代理只转发 HTTP/HTTPS（80/443），**不代理 SMTP/IMAP/POP3 等邮件协议**（25/465/993 等端口直达源站）。因此：
 
 - **邮件主机名（`mail`）必须 DNS-only（灰云）**——MX 指向它，橙云会让其他邮件服务器连到 Cloudflare IP 导致投递失败
 - **管理后台/WebUI 可以走橙云**，但**不能复用 `mail` 主机名**（同一 A 记录无法一半代理一半直连），需用**独立主机名**
 
-#### 方案：独立管理主机名 + 橙云代理
+### 方案：独立管理主机名 + 橙云代理
 
 为 Web 管理界面单独分配一个主机名（如 `admin.example.com`），其 A 记录设橙云，邮件主机名保持灰云：
 
@@ -422,7 +424,7 @@ curl -s -X POST http://127.0.0.1:8080/jmap/ -u "admin@example.com:<密码>" \
 
 5. **验证**：浏览器打开 `https://admin.example.com/admin`，应能正常登录（经 Cloudflare 代理到达源站 nginx → Stalwart）。
 
-#### 方案 B：Cloudflare Access（零信任，不改 Stalwart 配置）
+### 方案 B：Cloudflare Access（零信任，不改 Stalwart 配置）
 
 若不想改动 Stalwart 的服务主机名（避免影响 JMAP 客户端发现），用 **Cloudflare Access** 保护管理路径：
 
@@ -431,11 +433,11 @@ curl -s -X POST http://127.0.0.1:8080/jmap/ -u "admin@example.com:<密码>" \
 - 邮件协议流量不受影响（Access 只拦 HTTP 路径）
 - 优点：零侵入 Stalwart 配置；缺点：需 Cloudflare Zero Trust 免费账户，每次访问多一步认证
 
-#### 方案 C：Cloudflare Spectrum（代理邮件端口，企业版）
+### 方案 C：Cloudflare Spectrum（代理邮件端口，企业版）
 
 Spectrum 可代理任意 TCP（含 SMTP 25/IMAP 993），使邮件主机名也能走 Cloudflare。需付费企业版 + 复杂配置，个人部署不推荐。
 
-#### 验证与排查
+### 验证与排查
 
 ```bash
 # 确认 mail 为灰云（返回源站 IP 而非 Cloudflare IP）
@@ -455,24 +457,9 @@ curl -sI https://admin.example.com/admin   # 应返回 200/302（经 Cloudflare�
 
 ---
 
-"Display Name",
-      "credentials": {"0": {"@type": "Password", "secret": "<密码>"}},
-      "roles": {"@type": "User"}
-    }}, "c1"
-  ]]
-}
-EOF
-curl -s -X POST http://127.0.0.1:8080/jmap/ -u "admin@example.com:<密码>" \
-  -H 'Content-Type: application/json' -d @/tmp/user.json
-```
+## 八、邮件客户端配置（Outlook / Foxmail / Apple Mail 等）
 
-> `credentials`/`aliases` 等列表字段用 **JSON 对象编码**（`{"0": {...}}`），非数组。
-
----
-
-## 七、邮件客户端配置（Outlook / Foxmail / Apple Mail 等）
-
-Stalwart 默认不提供 587/143 监听器（见「十、监听器端口说明」），客户端须用 **465（SMTPS）+ 993（IMAPS）**。多数客户端支持自动发现（依赖已发布的 SRV/autoconfig DNS 记录），手动配置参数如下：
+Stalwart 默认不提供 587/143 监听器（见「十二、监听器端口说明」），客户端须用 **465（SMTPS）+ 993（IMAPS）**。多数客户端支持自动发现（依赖已发布的 SRV/autoconfig DNS 记录），手动配置参数如下：
 
 ### 通用参数
 
@@ -524,7 +511,7 @@ Stalwart 默认不提供 587/143 监听器（见「十、监听器端口说明�
 
 ---
 
-## 八、创建用户账户
+## 九、创建用户账户
 
 ```bash
 cat > /tmp/user.json << 'EOF'
@@ -551,9 +538,7 @@ curl -s -X POST http://127.0.0.1:8080/jmap/ -u "admin@example.com:<密码>" \
 
 ---
 
----
-
-## 九、验证
+## 十、验证
 
 ### 端到端邮件测试
 
@@ -604,7 +589,7 @@ dig +short -x <公网IP>                      # PTR
 
 ---
 
-## 十、常用管理命令速查
+## 十一、常用管理命令速查
 
 | 操作 | JMAP 方法 | 说明 |
 |---|---|---|
@@ -623,7 +608,7 @@ dig +short -x <公网IP>                      # PTR
 
 ---
 
-## 十一、监听器端口说明
+## 十二、监听器端口说明
 
 | 端口 | 协议 | TLS | 说明 |
 |---|---|---|---|
@@ -639,7 +624,7 @@ dig +short -x <公网IP>                      # PTR
 
 ---
 
-## 十二、Webmail（网页邮箱）
+## 十三、Webmail（网页邮箱）
 
 Stalwart **不自带网页邮箱客户端**（`/account` 仅是自助门户）。如需浏览器收发邮件（类似 Gmail），需部署第三方 Webmail：
 
@@ -654,7 +639,7 @@ Stalwart **不自带网页邮箱客户端**（`/account` 仅是自助门户）�
 
 ---
 
-## 十三、故障排查
+## 十四、故障排查
 
 | 现象 | 原因 | 解决 |
 |---|---|---|
