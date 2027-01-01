@@ -188,80 +188,589 @@ mcp:
 
 MCP 客户端（Claude Desktop、Claude Code、Cursor、VS Code 等）将 MCP 服务器地址指向网关端点 `http://<host>:3000/mcp`（Streamable HTTP 传输）即可，详见官方文档 [MCP Clients](https://agentgateway.dev/docs/standalone/latest/integrations/mcp/clients/)。
 
-### 添加带认证头的远程 MCP 服务器
+### 添加带认证头的远程 MCP 服务器（推荐：端点式配置）
 
-对于需要 `Authorization` 等请求头的远程 MCP 服务器（如 Claude/Cursor 客户端配置中的 `mcpServers` + `headers` 写法），agentgateway 的 MCP 目标本身不支持 `headers` 字段，需改用路由级配置（`gateways` + `routes`），通过 `requestHeaderModifier` 策略向后端注入认证头，并为每个服务器分配独立的路由路径。配置支持 `${VAR}` 环境变量替换（也支持 `${VAR:-fallback}` 默认值语法）：
+对于需要 `Authorization` 等请求头的远程 MCP 服务器，推荐使用 **顶层简化 `mcp:` 块 + `endpoints`** 方式配置（v1.9+ 特性）。这种方式：
+- ✅ 每个上游 MCP 服务器拥有独立路径（如 `/api-tools`、`/db-tools`）
+- ✅ 端点级 `policies.requestHeaderModifier` 支持注入认证头（每端点仅一个 target，令牌互不串用）
+- ✅ 后台 UI 的 **MCP > Servers** 页面直接管理，修改自动保存（file 模式）
+- ✅ 支持 docker 容器别名（同网络内免 TLS，如 `http://my-mcp-service:8080/mcp`）
 
 ```yaml
 # yaml-language-server: $schema=https://agentgateway.dev/schema/config
 gateways:
   default:
     port: 4000
-  mcp:                # 为 MCP 流量单独定义一个网关入口
+  mcp:                # MCP 流量网关
     port: 3000
-    # 可选：入站认证，要求客户端携带 Authorization: Bearer ${MCP_API_KEY}
-    # mode: strict 时缺失或错误即返回 401
+    # 入站认证：要求客户端携带 Authorization: Bearer <MCP_API_KEY>
+    apiKey:
+      mode: strict
+      keys:
+      - key: <YOUR_MCP_API_KEY>  # 明文或 ${MCP_API_KEY} 环境变量引用
+mcp:
+  gateways: mcp               # 必须设置（endpoints 验证规则要求）
+  endpoints:
+  # 每个上游 MCP 服务器一个端点，独立路径
+  - path: /api-tools           # 客户端连接 http://<host>:3000/api-tools
+    targets:
+    - name: api-tools
+      mcp:
+        host: https://api.example.com/mcp   # 必须完整 URL（含路径）
+    policies:
+      requestHeaderModifier:
+        set:
+          Authorization: Bearer <YOUR_API_TOKEN>  # 转发前覆盖认证头
+  - path: /db-tools
+    targets:
+    - name: db-tools
+      mcp:
+        host: https://database.example.com/mcp
+    policies:
+      requestHeaderModifier:
+        set:
+          Authorization: Bearer <YOUR_DB_TOKEN>
+  - path: /local-tools              # 本机 docker 容器示例
+    targets:
+    - name: local-tools
+      mcp:
+        host: http://my-mcp-service:8080/mcp  # 同网络容器别名，免 TLS
+    policies:
+      requestHeaderModifier:
+        set:
+          Authorization: Bearer <YOUR_LOCAL_TOKEN>
+```
+
+#### endpoints 配置要点
+
+1. **`mcp.gateways` 必须设置**：`endpoints` 验证规则要求明确指定挂载的网关（否则启动报错 `mcp.endpoints requires mcp.gateways`）。
+2. **path 验证规则**：
+   - 必须以 `/` 开头，不能是 `/`
+   - 路径不能重复、不能重叠、不能与内置路径（`/mcp`、`/sse`）冲突
+   - 每个 path 对应一个独立的 MCP 端点
+3. **`mcp.host` 必须是完整 URL**（含路径，如 `https://api.example.com/mcp`）。拆成 `host` + `path` 两字段会报错 `if port or path is set, both must be set; otherwise, use only host`。
+4. **认证头注入**：端点级 `policies.requestHeaderModifier.set` 在转发前覆盖 `Authorization` 头，将上游令牌发往对应后端；每端点仅一个 target 时令牌不会串用。
+5. **docker 容器别名**：同一 Docker 网络内的容器可直接用容器名作为 host（如 `http://my-mcp-service:8080/mcp`），无需 TLS 且延迟更低。
+6. **令牌管理**：
+   - 推荐明文写入配置文件（便于 UI 直接编辑）
+   - 或使用 `${VAR}` 环境变量引用（需在 `.env` 中定义，缺失会启动失败：`error looking key 'VAR' up`）
+7. **入站认证**：`gateways.mcp.apiKey` 配置后，客户端必须携带 `Authorization: Bearer <MCP_API_KEY>`（入站密钥），与上游令牌互不干扰。
+
+#### MCP endpoint URL 配置（反向代理场景）
+
+**问题**：若部署在反向代理（Nginx/Traefik/Caddy）后，且使用 CDN（如 Cloudflare），MCP endpoint URL 可能与实际可达地址不符：
+
+- ❌ `https://your-domain.com:3000/xxx` — CDN 不代理非标准端口
+- ❌ `http://your-domain.com:3000/xxx` — 公网无法访问内网 3000 端口
+- ✅ `https://your-domain.com/mcp/xxx` — 反向代理 443 端口并配置 MCP 路由
+
+**解决方案**：
+
+**方案 A：反向代理配置 MCP 路由（推荐）**
+
+在反向代理（Nginx 示例）中添加 MCP 路由：
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name your-domain.com;
+
+    # 现有 LLM/UI 路由
+    location / {
+        proxy_pass http://<GATEWAY_INTERNAL_IP>:4000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # 新增 MCP 路由（注意路径前缀）
+    location /mcp/ {
+        proxy_pass http://<GATEWAY_INTERNAL_IP>:3000/;  # 注意尾部斜杠：去除 /mcp 前缀
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # SSE/streaming 关键配置
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 86400s;
+        proxy_send_timeout 86400s;
+    }
+}
+```
+
+配置后 MCP endpoint URL：`https://your-domain.com/mcp/api-tools`
+
+然后在 UI Client Setup 中设置默认值：
+
+```yaml
+ui:
+  clientSetup:
+    mcp:
+      baseUrl: https://your-domain.com/mcp  # UI 生成 snippet 时使用此前缀
+```
+
+**方案 B：Cloudflare Tunnel（无需开放端口）**
+
+使用 Cloudflare Tunnel 安全暴露内网服务：
+
+```bash
+# 安装 cloudflared
+curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 \
+  -o /usr/local/bin/cloudflared && chmod +x /usr/local/bin/cloudflared
+
+# 创建 Tunnel（需 Cloudflare Zero Trust 账号）
+cloudflared tunnel login
+cloudflared tunnel create agentgateway-mcp
+
+# 配置路由
+cloudflared tunnel route dns agentgateway-mcp mcp.your-domain.com
+
+# 运行配置
+cat > ~/.cloudflared/config.yml <<EOF
+tunnel: agentgateway-mcp
+credentials-file: /root/.cloudflared/<TUNNEL-ID>.json
+ingress:
+  - hostname: mcp.your-domain.com
+    service: http://localhost:3000
+  - service: http_status:404
+EOF
+
+cloudflared tunnel run agentgateway-mcp
+```
+
+MCP endpoint URL：`https://mcp.your-domain.com/api-tools`
+
+**方案 C：内网直接访问（临时方案）**
+
+仅内网可达时使用：
+
+```yaml
+ui:
+  clientSetup:
+    mcp:
+      baseUrl: http://<GATEWAY_INTERNAL_IP>:3000
+```
+
+MCP endpoint URL：`http://<GATEWAY_INTERNAL_IP>:3000/api-tools`（仅内网）
+
+#### 验证方法
+
+配置完成后，向端点发送 MCP initialize 请求验证：
+
+```bash
+curl -sS -w '\nHTTP %{http_code}\n' -X POST https://your-domain.com/mcp/api-tools \
+  -H "Authorization: Bearer <YOUR_MCP_API_KEY>" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}'
+```
+
+**注意**：
+- `Accept` 头必须同时包含 `application/json` 和 `text/event-stream`（否则返回 406）
+- 返回 `HTTP 200` 及上游 `serverInfo` 即配置成功
+- `401 invalid_token` = 路由与认证头注入已生效但上游令牌无效
+- `404 route not found` = 路由未被加载（检查配置文件挂载与 `mcp.gateways` 设置）
+
+#### 客户端接入
+
+MCP 客户端（Claude Desktop、Claude Code、Cursor 等）配置示例：
+
+```json
+{
+  "mcpServers": {
+    "api-tools": {
+      "url": "https://your-domain.com/mcp/api-tools",
+      "headers": {
+        "Authorization": "Bearer <YOUR_MCP_API_KEY>"
+      }
+    },
+    "db-tools": {
+      "url": "https://your-domain.com/mcp/db-tools",
+      "headers": {
+        "Authorization": "Bearer <YOUR_MCP_API_KEY>"
+      }
+    }
+  }
+}
+```
+
+客户端只需配置入站密钥 `<YOUR_MCP_API_KEY>`，上游令牌由网关统一持有，无需在客户端暴露。
+
+---
+
+## API Key 管理（LLM 与 MCP 认证）
+
+Agentgateway 支持为不同服务配置独立的 API Key，实现细粒度的访问控制。理解 Key 的作用域对安全管理和客户端配置至关重要。
+
+### API Key 作用域概览
+
+| 配置位置 | 作用范围 | 典型场景 |
+|---|---|---|
+| `llm.policies.apiKey` | 仅 LLM 流量（4000 端口） | LLM 客户端独立密钥 |
+| `mcp.policies.apiKey` | 仅 MCP 流量（3000 端口） | MCP 客户端独立密钥 |
+| `gateways.<name>.apiKey` | 该网关的所有流量 | 网关级统一认证 |
+| `ui.policies.apiKey` | 仅管理 UI | UI 登录密钥 |
+
+**关键原则**：配置在哪个块，就只影响该块的流量。LLM 密钥默认不能用于 MCP，反之亦然。
+
+### 方案 A：服务隔离（推荐，安全最佳实践）
+
+为 LLM 和 MCP 配置**独立密钥**，泄露时影响范围有限，便于独立轮换：
+
+```yaml
+# yaml-language-server: $schema=https://agentgateway.dev/schema/config
+gateways:
+  default:
+    port: 4000      # LLM/UI 网关
+  mcp:
+    port: 3000
+    apiKey:
+      mode: strict
+      keys:
+      - key: <YOUR_MCP_INBOUND_KEY>      # MCP 入站密钥
+        metadata:
+          name: mcp-client
+      - key: <YOUR_MCP_CI_KEY>            # MCP CI/CD 密钥
+        metadata:
+          name: mcp-ci
+          env: production
+
+llm:
+  gateways: default
+  policies:
+    apiKey:
+      mode: strict
+      keys:
+      - key: <YOUR_LLM_CLIENT_KEY>        # LLM 客户端密钥
+        metadata:
+          name: llm-client
+          role: user
+      - key: <YOUR_LLM_ADMIN_KEY>         # LLM 管理员密钥
+        metadata:
+          name: llm-admin
+          role: admin
+  models:
+  - name: "*"
+    provider: openAI
+    params:
+      apiKey: ${OPENAI_API_KEY}
+```
+
+**客户端配置示例**：
+
+```json
+// LLM 客户端（如 ChatGPT UI、LangChain）
+{
+  "api_key": "<YOUR_LLM_CLIENT_KEY>",
+  "base_url": "https://your-domain.com/v1"
+}
+
+// MCP 客户端（如 Claude Desktop、Cursor）
+{
+  "mcpServers": {
+    "api-tools": {
+      "url": "https://your-domain.com/mcp/api-tools",
+      "headers": {
+        "Authorization": "Bearer <YOUR_MCP_INBOUND_KEY>"
+      }
+    }
+  }
+}
+```
+
+**优点**：
+- ✅ 安全隔离：一个密钥泄露不影响其他服务
+- ✅ 独立轮换：可单独更换 LLM 或 MCP 密钥
+- ✅ 权限细分：通过 metadata 区分用户/管理员/CI 角色
+- ✅ 审计友好：访问日志可区分来源服务
+
+### 方案 B：共享密钥（简化配置）
+
+若希望**同一密钥同时用于 LLM 和 MCP**，在网关级别统一配置：
+
+```yaml
+gateways:
+  default:
+    port: 4000
+    apiKey:
+      mode: strict
+      keys:
+      - key: <YOUR_SHARED_KEY>    # 网关级密钥，LLM 和 UI 共享
+        metadata:
+          name: shared-client
+  mcp:
+    port: 3000
+    apiKey:
+      mode: strict
+      keys:
+      - key: <YOUR_SHARED_KEY>    # 同一密钥，MCP 也接受
+        metadata:
+          name: shared-client
+
+llm:
+  gateways: default
+  # 不在 llm.policies 重复配置，继承网关级别
+  models: [...]
+
+mcp:
+  gateways: mcp
+  # 不在 mcp.policies 重复配置，继承网关级别
+  endpoints: [...]
+```
+
+**客户端配置**（同一密钥用于所有服务）：
+
+```bash
+# LLM 请求
+curl -X POST https://your-domain.com/v1/chat/completions \
+  -H "Authorization: Bearer <YOUR_SHARED_KEY>" \
+  -d '{"model": "gpt-4", "messages": [...]}'
+
+# MCP 请求
+curl -X POST https://your-domain.com/mcp/api-tools \
+  -H "Authorization: Bearer <YOUR_SHARED_KEY>" \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc": "2.0", ...}'
+```
+
+**优点**：
+- ✅ 配置简单：只需管理一个密钥
+- ✅ 客户端友好：无需区分服务类型
+
+**缺点**：
+- ❌ 安全风险：密钥泄露影响所有服务
+- ❌ 轮换困难：更换密钥需同时更新所有客户端
+- ❌ 审计模糊：无法区分请求来自 LLM 还是 MCP
+
+**适用场景**：个人使用、内部工具、快速原型验证。
+
+### 方案 C：混合模式（灵活平衡）
+
+核心服务共享密钥，敏感服务独立密钥：
+
+```yaml
+gateways:
+  default:
+    port: 4000
+    apiKey:
+      mode: strict
+      keys:
+      - key: <YOUR_CORE_KEY>      # 核心服务（LLM + 基础 MCP）共享
+        metadata:
+          name: core-service
+  mcp:
+    port: 3000
+    apiKey:
+      mode: strict
+      keys:
+      - key: <YOUR_CORE_KEY>                # 基础 MCP 工具
+      - key: <YOUR_SENSITIVE_MCP_KEY>        # 敏感 MCP（如数据库、支付）独立密钥
+        metadata:
+          name: sensitive-tools
+          requireMfa: true
+
+llm:
+  gateways: default
+  policies:
+    apiKey:
+      mode: strict
+      keys:
+      - key: <YOUR_CORE_KEY>  # LLM 也使用核心密钥
+```
+
+**使用场景**：
+- `<YOUR_CORE_KEY>`：日常开发工具、文档查询、通用 API
+- `<YOUR_SENSITIVE_MCP_KEY>`：数据库操作、支付接口、生产环境配置（需额外认证如 MFA）
+
+### UI 中的 API Key 管理
+
+启动服务后，在管理 UI 中可视化管理密钥：
+
+1. **访问 UI**：`http://<GATEWAY_INTERNAL_IP>:4000/ui`（需 OIDC 登录或 apiKey）
+2. **导航至**：**Access** > **API Keys**（或 **LLM** > **Virtual API Keys**）
+3. **操作**：
+   - **Add key**：创建新密钥，填写名称、metadata（可选）
+   - **Edit key**：修改 metadata 或绑定模型权限（LLM 专属）
+   - **Delete key**：删除密钥（立即生效，已建立会话可能延迟失效）
+   - **View usage**：查看密钥调用统计（需启用 Analytics）
+
+**UI 保存行为**（file 存储模式）：
+- 修改自动写入 `config.yaml`（保留注释）
+- 重启容器后生效：`docker compose up -d --force-recreate`
+- 建议定期导出配置备份：`cp /path/to/config.yaml config.yaml.bak.$(date +%Y%m%d)`
+
+### 密钥轮换最佳实践
+
+**定期轮换**（建议 90 天）：
+
+```bash
+# 1. 生成新密钥
+NEW_KEY=$(openssl rand -hex 32)
+echo "New key: $NEW_KEY"
+
+# 2. 临时双密钥并存（config.yaml）
+llm:
+  policies:
+    apiKey:
+      keys:
+      - key: <OLD_KEY>        # 旧密钥（保留 7 天过渡期）
+      - key: $NEW_KEY          # 新密钥
+
+# 3. 通知客户端更新配置，监控旧密钥使用情况
+docker logs agentgateway 2>&1 | grep "OLD_KEY" | tail -20
+
+# 4. 过渡期后删除旧密钥
+# 编辑 config.yaml 移除 <OLD_KEY>，重启服务
+docker compose up -d --force-recreate
+```
+
+**紧急轮换**（密钥泄露）：
+
+```bash
+# 立即生成新密钥并替换配置，无需过渡期
+NEW_KEY=$(openssl rand -hex 32)
+# 编辑 config.yaml 直接替换旧密钥
+# 重启服务
+docker compose up -d --force-recreate
+
+# 通知所有客户端更新，检查访问日志确认无异常调用
+docker logs --since 1h agentgateway | grep "401" | head -20
+```
+
+### 常见问题排查
+
+**Q1: MCP 客户端报 401，但密钥正确？**
+
+检查密钥配置位置：
+```bash
+# 查看 MCP 网关密钥
+yq '.gateways.mcp.apiKey.keys[].key' /path/to/config.yaml
+
+# 查看 LLM 密钥（确认未误用于 MCP）
+yq '.llm.policies.apiKey.keys[].key' /path/to/config.yaml
+```
+
+若 MCP 客户端误用 LLM 密钥，会返回 `401 invalid_token`。需使用 `gateways.mcp.apiKey` 中的密钥。
+
+**Q2: 同一密钥在 LLM 可用，在 MCP 不可用？**
+
+原因：密钥仅配置在 `llm.policies.apiKey`，未配置在 MCP 侧。
+
+解决方案（三选一）：
+1. 在 `gateways.mcp.apiKey` 添加同一密钥（方案 B）
+2. 为 MCP 客户端生成专用密钥（方案 A，推荐）
+3. 使用 UI 的 **Access** > **Authentication** 页面统一配置（自动写入正确位置）
+
+**Q3: 如何限制密钥只能访问特定 MCP 端点？**
+
+当前版本（v1.9）不支持端点级密钥过滤。变通方案：
+- 为不同端点配置不同 MCP 网关（如 `mcp-public`、`mcp-private`）
+- 每个网关独立 apiKey
+- 客户端按密钥连接对应网关
+
+```yaml
+gateways:
+  mcp-public:
+    port: 3000
+    apiKey:
+      keys:
+      - key: <PUBLIC_KEY>    # 仅访问公开工具
+  mcp-private:
+    port: 3001
+    apiKey:
+      keys:
+      - key: <PRIVATE_KEY>   # 仅访问敏感工具
+
+mcp:
+  gateways: mcp-public
+  endpoints:
+  - path: /public-tools
+    targets: [...]
+
+# 另起一个 mcp 块配置私有端点（需多网关支持，v2.0+ 特性）
+```
+
+**Q4: 密钥 metadata 有什么用？**
+
+metadata 可用于：
+- **访问日志标注**：`docker logs agentgateway | grep "user:admin"` 快速定位管理员操作
+- **后续策略匹配**：结合 CEL 策略引擎实现基于角色的访问控制（RBAC）
+- **审计追踪**：`metadata.requester: "team-a"` 标识请求来源团队
+
+```yaml
+# 示例：基于 metadata 的访问控制（需配置 CEL 策略）
+llm:
+  policies:
+    apiKey:
+      keys:
+      - key: <ADMIN_KEY>
+        metadata:
+          role: admin
+    transformations:
+      request:
+        set:
+          x-user-role: apiKey.metadata.role  # 注入到请求头供后端使用
+```
+
+### 安全建议
+
+1. **最小权限原则**：每个客户端/服务使用独立密钥，避免共享
+2. **定期轮换**：生产环境建议 30-90 天轮换一次
+3. **强随机生成**：使用 `openssl rand -hex 32` 而非弱随机字符串
+4. **环境变量注入**：敏感密钥通过 `${VAR}` 引用，避免明文写入版本控制
+5. **访问日志监控**：定期审查 `401` 错误和异常调用模式
+6. **UI 访问保护**：管理 UI 务必启用 OIDC 或强 apiKey，勿暴露到公网
+7. **备份加密**：配置文件备份时使用 `gpg -c config.yaml` 加密
+
+---
+
+### 旧版路由级配置（不推荐，仅兼容）
+
+<details>
+<summary>点击展开旧版 routes 配置方式（v1.8 及更早版本）</summary>
+
+对于历史配置或特殊场景，可使用路由级配置（`gateways` + `routes`）：
+
+```yaml
+gateways:
+  default:
+    port: 4000
+  mcp:
+    port: 3000
     apiKey:
       mode: strict
       keys:
       - key: ${MCP_API_KEY}
 routes:
-# 每个服务器一条路由，通过 matches.path.pathPrefix 暴露独立路径
-- name: simular-mcp
+- name: api-tools-mcp
   gateways:
   - mcp
   matches:
   - path:
-      pathPrefix: /simular
+      pathPrefix: /api-tools
   backends:
   - mcp:
       targets:
-      - name: simular
+      - name: api-tools
         mcp:
-          host: https://mcp.box.simular.ai/mcp/   # host 必须写完整 URL（含路径）
+          host: https://api.example.com/mcp/
   policies:
     requestHeaderModifier:
       set:
-        Authorization: "Bearer ${SIMULAR_TOKEN}"
-- name: flarum-mcp
-  gateways:
-  - mcp
-  matches:
-  - path:
-      pathPrefix: /flarum
-  backends:
-  - mcp:
-      targets:
-      - name: flarum
-        mcp:
-          host: https://forum.idev.top/mcp/
-  policies:
-    requestHeaderModifier:
-      set:
-        Authorization: "Bearer ${FLARUM_TOKEN}"
+        Authorization: "Bearer ${API_TOKEN}"
 ```
 
-要点：
+**注意**：
+- 顶层简化 `mcp:` 块的 `targets` 不支持注入认证头，需改用路由级 `policies.requestHeaderModifier`
+- 路由级配置与顶层简化 `mcp:` 块二选一，不能混用
+- 后台 UI 的 MCP Servers 页面仅管理简化块，路由级配置需手动编辑文件
+- 官方已推荐使用 `endpoints` 方式（v1.9+），路由级配置将逐步弃用
 
-- **不要用顶层简化 `mcp:` 块**：其 `targets` 不支持注入认证头；路由级配置与顶层简化 `mcp:` 块二选一，不能混用。
-- **不要用已弃用的 `binds`**：schema 中 `binds` 已标记为 Deprecated，且与 `gateways:` 块共存时会被静默忽略，推荐使用官方推荐的 `gateways` + `routes` 组合。
-- **`mcp.host` 必须是完整 URL**（如 `https://forum.idev.top/mcp/`）。若把路径拆成 `host` + `path` 两个字段，会报 `if port or path is set, both must be set; otherwise, use only host` 启动错误。
-- **路由必须挂到网关**：`routes[].gateways` 指定网关名；若不指定则默认挂到名为 `default` 的网关（示例中为 4000 端口）。为 MCP 流量单独开 3000 端口时，需在 `gateways` 下新增网关（如 `mcp`）并把路由挂到它，否则该端口不会有监听。
-- **认证头注入**：`policies.requestHeaderModifier.set` 会替换同名请求头，将令牌发往对应后端；令牌通过环境变量注入，避免明文写入配置。
-- **环境变量缺失会启动失败**：`${VAR}` 引用的环境变量不存在时，agentgateway 直接报 `error looking key 'VAR' up: environment variable not found` 并反复重启。Docker Compose 部署时需在 `.env` 中添加 `MCP_API_KEY=`、`SIMULAR_TOKEN=`、`FLARUM_TOKEN=`，经由 `env_file` 传入容器。
-- **UI 配置了 OIDC 时必须提供密钥**：`ui.policies.oidc` 存在时要求环境变量 `OIDC_COOKIE_SECRET`（`openssl rand -hex 32` 生成），否则启动报 `OIDC_COOKIE_SECRET is required when oidc is configured`。
-- **入站认证（保护 MCP 端点）**：默认情况下知道地址即可调用 MCP 路由。在网关上加 `apiKey` 策略（`mode: strict`）后，客户端必须在 `headers` 中携带 `Authorization: Bearer <MCP_API_KEY>`，缺失或错误返回 `401`。入站密钥与转发上游的认证头互不干扰：`requestHeaderModifier.set` 会先用上游令牌覆盖 `Authorization` 头再转发。如需多个客户端独立密钥，在 `keys` 列表下追加多行 `key` 即可。
-- **客户端连接**：MCP 客户端分别连接 `http://<host>:3000/simular` 与 `http://<host>:3000/flarum`，并在 `headers` 中携带入站密钥 `Authorization: Bearer ${MCP_API_KEY}`；上游令牌由网关统一持有，客户端无需再配置上游的 `headers`。
-
-验证方法：重启服务后，向路由发送一次 MCP initialize 请求，返回 `HTTP 200` 及上游 `serverInfo` 即配置成功；若返回 `401 invalid_token` 说明路由与认证头注入已生效但令牌本身无效，需检查上游令牌；`404 route not found` 则说明路由未被加载（多为配置文件未被容器读取或 `binds` 被忽略）：
-
-```bash
-curl -sS -w '\nHTTP %{http_code}\n' -X POST http://localhost:3000/flarum \
-  -H "Authorization: Bearer ${MCP_API_KEY}" \
-  -H 'Content-Type: application/json' \
-  -H 'Accept: application/json, text/event-stream' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"0"}}}'
-```
+</details>
 
 ---
 

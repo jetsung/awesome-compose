@@ -1,47 +1,209 @@
 # yaml-language-server: $schema=https://agentgateway.dev/schema/config
+# Agentgateway 示例配置（v1.9+ 端点式 MCP 配置）
+# 使用前请替换所有 <YOUR_XXX> 占位符为实际值
+# 敏感信息建议通过环境变量 ${VAR} 注入，避免明文写入版本控制
+
 config:
   database:
     url: sqlite:///config/data.db
+  # 可选：会话密钥，用于加密 MCP 会话 ID
+  # 生成方法：openssl rand -hex 32
+  # session:
+  #   key: ${SESSION_KEY}
+
 gateways:
+  # LLM/UI 网关（4000 端口）
   default:
     port: 4000
+
+  # MCP 网关（3000 端口）
+  mcp:
+    port: 3000
+    # 入站认证：要求 MCP 客户端携带 Authorization: Bearer <MCP_INBOUND_KEY>
+    apiKey:
+      mode: strict
+      keys:
+      - key: <YOUR_MCP_INBOUND_KEY>      # MCP 客户端主密钥
+        metadata:
+          name: mcp-client
+          role: user
+      # 可选：为 CI/CD 或其他客户端配置独立密钥
+      - key: <YOUR_MCP_CI_KEY>
+        metadata:
+          name: mcp-ci
+          env: production
+
 ui:
   gateways: default
   policies:
+    # OIDC 单点登录配置（可选，生产环境推荐）
     oidc:
       issuer: https://auth.your-domain.com
       clientId: <YOUR_OIDC_CLIENT_ID>
       clientSecret: <YOUR_OIDC_CLIENT_SECRET>
       redirectURI: https://your-domain.com/oauth/callback
+    # UI 访问密钥（OIDC 未配置时的备选方案）
     apiKey:
       keys:
-      - key: <YOUR_UI_API_KEY_1>
-      - key: <YOUR_UI_API_KEY_2>
+      - key: <YOUR_UI_API_KEY>
+        metadata:
+          name: ui-admin
+  # UI Client Setup 默认值（供 UI 生成客户端配置 snippet）
+  clientSetup:
+    llm:
+      baseUrl: https://your-domain.com
+    mcp:
+      baseUrl: https://your-domain.com/mcp
+
 llm:
   gateways: default
   policies:
+    # LLM 入站认证：要求 LLM 客户端携带 Authorization: Bearer <LLM_CLIENT_KEY>
     apiKey:
-      keys:
-      - key: <YOUR_LLM_API_KEY>
-        metadata:
-          name: ApiKey
       mode: strict
+      keys:
+      - key: <YOUR_LLM_CLIENT_KEY>
+        metadata:
+          name: llm-client
+          role: user
+      - key: <YOUR_LLM_ADMIN_KEY>
+        metadata:
+          name: llm-admin
+          role: admin
   models:
-  - name: agnes/agnes-3.0-flash
+  # 示例：通配符匹配所有模型（推荐，简化配置）
+  - name: "*"
     provider:
-      reference: Agnes
+      reference: your-provider
     params:
-      model: agnes-3.0-flash
+      model: "*"
+
+  # 或明确指定模型映射（精细控制）
+  # - name: gpt-4
+  #   provider:
+  #     reference: openai
+  #   params:
+  #     model: gpt-4-turbo
+  # - name: claude-3.5-sonnet
+  #   provider:
+  #     reference: anthropic
+  #   params:
+  #     model: claude-3-5-sonnet-20241022
+
   providers:
-  - name: Agnes
+  # OpenAI 提供商示例
+  - name: openai
     provider:
       custom:
         formats:
         - type: completions
     params:
-      apiKey: <YOUR_PROVIDER_API_KEY>
-      baseUrl: https://api.your-provider.com
+      apiKey: ${OPENAI_API_KEY}          # 从环境变量读取
+      baseUrl: https://api.openai.com/v1
+
+  # Anthropic 提供商示例
+  - name: anthropic
+    provider:
+      custom:
+        formats:
+        - type: completions
+    params:
+      apiKey: ${ANTHROPIC_API_KEY}
+      baseUrl: https://api.anthropic.com
+
+  # 自定义提供商示例（如本地模型、国内 API）
+  - name: your-provider
+    provider:
+      custom:
+        formats:
+        - type: completions
+    params:
+      apiKey: ${YOUR_PROVIDER_API_KEY}
+      baseUrl: https://api.your-provider.com/v1
+
   virtualModels: []
+
+# MCP 配置（端点式，v1.9+ 推荐）
+mcp:
+  # 必须设置：endpoints 验证规则要求明确指定网关
+  gateways: mcp
+
+  # 可选：无状态模式（每个请求独立，不返回 Mcp-Session-Id）
+  # statefulMode: stateless
+
+  # 可选：DNS 重绑定防护（仅本机浏览器访问场景开启）
+  # dnsRebindingProtection: true
+
+  # 端点列表：每个 MCP 服务器一个独立路径
+  endpoints:
+  # 示例 1：远程 Streamable HTTP MCP 服务器（需认证头）
+  - path: /api-tools
+    targets:
+    - name: api-tools
+      mcp:
+        host: https://api.example.com/mcp   # 必须完整 URL（含路径）
+    policies:
+      # 转发前注入认证头（每端点仅一个 target，令牌互不串用）
+      requestHeaderModifier:
+        set:
+          Authorization: Bearer <YOUR_API_TOOLS_TOKEN>
+
+  # 示例 2：远程 MCP 服务器（数据库工具）
+  - path: /db-tools
+    targets:
+    - name: db-tools
+      mcp:
+        host: https://database.example.com/mcp
+    policies:
+      requestHeaderModifier:
+        set:
+          Authorization: Bearer <YOUR_DB_TOOLS_TOKEN>
+
+  # 示例 3：本机 Docker 容器（同网络免 TLS，低延迟）
+  - path: /local-tools
+    targets:
+    - name: local-tools
+      # 使用容器名作为 host（需在同一 Docker 网络）
+      mcp:
+        host: http://my-mcp-service:8080/mcp
+    policies:
+      requestHeaderModifier:
+        set:
+          Authorization: Bearer <YOUR_LOCAL_TOOLS_TOKEN>
+
+  # 示例 4：无需认证的公开 MCP 服务器
+  - path: /public-tools
+    targets:
+    - name: public-tools
+      mcp:
+        host: https://public-mcp.example.com/mcp
+    # 无 policies，不注入认证头
+
+  # 示例 5：多目标复用（Virtual MCP，工具名自动加前缀）
+  # - path: /virtual-tools
+  #   targets:
+  #   - name: tool-a
+  #     mcp:
+  #       host: https://service-a.example.com/mcp
+  #   - name: tool-b
+  #     mcp:
+  #       host: https://service-b.example.com/mcp
+  #   # 客户端看到工具名：tool-a_xxx、tool-b_xxx（避免命名冲突）
+
+  # 可选：全局 MCP 策略（应用于所有端点，端点级策略可覆盖）
+  policies:
+    cors:
+      allowOrigins:
+      - "*"                    # 生产环境建议限制为具体域名
+      allowHeaders:
+      - "*"
+      exposeHeaders:
+      - "Mcp-Session-Id"       # 必须暴露，否则客户端会话无法保持
+    timeout:
+      # 后端请求超时（stdio 默认 10s，HTTP 可设更长）
+      backendRequestTimeout: 30s
+
 frontendPolicies:
   http:
+    # 请求体最大缓冲区（32MB）
     maxBufferSize: 33554432
